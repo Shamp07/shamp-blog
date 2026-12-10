@@ -33,11 +33,14 @@
   </a>
 
 <h3 align="center">shamp-blog</h3>
-
   <p align="center">
     글을 작성하고 공유할 수 있는 나만의 블로그
     <br />
-    <a href="https://shamp.kr"><strong>보러 가기 »</strong></a>
+    <b style="color: red;">⚠️ 현재는 운영되지 않고 있으며 DB 마이그레이션이 진행 중 입니다! ⚠️</b>
+    <br />
+    <a href="https://shamp.kr" style="pointer-events: none; cursor: default">
+      <strong style="color: gray">보러 가기 »</strong>
+    </a>
     <br />
     <br />
     <a href="https://github.com/Shamp07/shamp-blog/issues">버그 신고</a>
