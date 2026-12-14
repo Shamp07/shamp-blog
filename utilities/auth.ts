@@ -6,7 +6,6 @@ import { NextPageContext } from 'next';
 import config from '@config/jwt.config.json';
 import stores from '@stores';
 
-// eslint-disable-next-line import/prefer-default-export
 export const isAdmin = ({ req, res }: NextPageContext) => {
   const isServer = Boolean(req && res);
 
@@ -32,3 +31,24 @@ export const isAdmin = ({ req, res }: NextPageContext) => {
 
   return userData?.adminFl;
 };
+
+export const verifyAuthToken = (token?: string) => {
+  let decodedToken: T.AuthToken | undefined;
+   if (!token) {
+    return {
+      success: false,
+    }
+  }
+
+  try {
+    decodedToken = jwt.verify(token, config.secret) as T.AuthToken;
+    return {
+      success: true,
+      userData: decodedToken,
+    }
+  } catch (e) {
+    return {
+      success: false,
+    }
+  }
+}

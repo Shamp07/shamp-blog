@@ -63,12 +63,8 @@ const MyApp = ({ Component, pageProps, initialMobxState }: T.MyAppProps) => {
 };
 
 MyApp.getInitialProps = async (context: AppContext) => {
-  if (typeof window === 'undefined') {
-    axios.defaults.headers.Cookie = context.ctx.req?.headers.cookie ?? '';
-  }
-
   const store = stores();
-  await store.signStore.authCheck();
+  await store.signStore.authCheck(context.ctx.req?.headers.cookie);
 
   const appProps = await App.getInitialProps(context);
   return {

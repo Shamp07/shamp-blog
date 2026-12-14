@@ -4,11 +4,12 @@ import axios from 'axios';
 
 import * as T from '@types';
 import utilStore from './utilStore';
+import { verifyAuthToken } from '@utilities/auth';
 
 export interface SignStore {
   authChecked: boolean;
   userData: T.User | null;
-  authCheck(): void;
+  authCheck(token?: string): void;
   signIn(form: {
     email: string;
     password: string;
@@ -24,10 +25,17 @@ export const initialSign: Pick<SignStore, 'authChecked' | 'userData'> = {
 const signStore: SignStore = {
   authChecked: false,
   userData: null,
-  authCheck: flow(function* (this: SignStore) {
-    const { data } = yield axios.get(`${process.env.BASE_PATH}/api/user/cookie`);
-    this.userData = data.result;
-    this.authChecked = true;
+  authCheck: flow(function* (this: SignStore, token) {
+    const isInServer = typeof window === 'undefined';
+    if (isInServer) {
+      const { userData } = verifyAuthToken(token);
+      this.userData = userData ?? null;
+    } else {
+      const { data } = yield axios.get(`${process.env.BASE_PATH}/api/user/cookie`);
+      this.userData = data.userData;
+    }
+    
+    signStore.authChecked = true;
   }),
   async signIn(signInForm) {
     const res = await axios.post('/api/user/login', signInForm);
