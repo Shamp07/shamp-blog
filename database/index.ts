@@ -1,8 +1,10 @@
-import { Pool } from 'pg';
-import config from '@config/db.config.json';
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 
-const pool = new Pool(config);
+const client = new DynamoDBClient({
+  region: process.env.AWS_REGION,
+});
 
-export default {
-  query: async (text: string, params?: (number | string | string[])[]) => pool.query(text, params),
-};
+export const docClient = DynamoDBDocumentClient.from(client, {
+  marshallOptions: { removeUndefinedValues: true },
+});

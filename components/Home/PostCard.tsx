@@ -6,6 +6,7 @@ import dsPalette from '@constants/ds-palette';
 import * as T from '@types';
 import { MediaQuery } from '@constants/styles';
 import { Page } from '@utilities/route';
+import { formatRelative } from '@utilities/date';
 
 interface Props {
   post: T.Post;
@@ -14,8 +15,8 @@ interface Props {
 
 const PostCard = ({ post, isTemporary }: Props) => {
   const {
-    id, title, titleId, time, shortContent,
-    modifiedTime, thumbnail,
+    id, title, slug, publishedAt, editedAt, 
+    summary, thumbnail,
   } = post;
 
   const thumbnailImage = thumbnail ? (
@@ -24,7 +25,7 @@ const PostCard = ({ post, isTemporary }: Props) => {
     </ImageWrapper>
   ) : null;
 
-  const path = isTemporary ? `${Page.WRITE}?id=${id}` : `${Page.POST}/${titleId}`;
+  const path = isTemporary ? `${Page.WRITE}?id=${id}` : `${Page.POST}/${id}/${slug}`;
 
   return (
     <Root>
@@ -33,13 +34,13 @@ const PostCard = ({ post, isTemporary }: Props) => {
           {thumbnailImage}
           <Inner>
             <Title>{title}</Title>
-            <Content>{shortContent}</Content>
+            <Content>{summary}</Content>
           </Inner>
         </Section>
       </Link>
       <Footer>
         <div>
-          {modifiedTime || time}
+          {formatRelative(editedAt || publishedAt)}
         </div>
       </Footer>
     </Root>

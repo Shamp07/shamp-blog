@@ -13,10 +13,8 @@ const app = next({ dev: true });
 const handle = app.getRequestHandler();
 
 const options = {
-  ca: fs.readFileSync(path.join(__dirname, sslConfig.local.ca)),
   key: fs.readFileSync(path.join(__dirname, sslConfig.local.key), 'utf8').toString(),
   cert: fs.readFileSync(path.join(__dirname, sslConfig.local.cert), 'utf8').toString(),
-  passphrase: sslConfig.local.passphrase,
 };
 
 app.prepare().then(() => {

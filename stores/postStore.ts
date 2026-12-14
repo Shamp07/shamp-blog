@@ -7,7 +7,7 @@ export interface PostStore {
   article: T.Article | null;
   getPosts(): Promise<T.Post[]>;
   getTemporaryPosts(): Promise<T.Post[]>;
-  getPost(titleId: T.Post['titleId']): Promise<void>;
+  getPost(titleId: T.Post['id']): Promise<void>;
 }
 
 const postStore: PostStore = {

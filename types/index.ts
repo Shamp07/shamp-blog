@@ -43,20 +43,21 @@ export enum Auth {
 export type Tag = string;
 
 export interface Post {
-  rownum: number;
-  page: number;
   id: number;
-  tag: string;
+  tags: string;
   title: string;
-  titleId: string;
+  slug: string;
   content: string;
-  shortContent: string;
+  summary: string;
   thumbnail: string;
-  crtDttm: string;
-  likeCnt: number;
-  time: string;
-  modifiedTime: string;
+  publishedAt: string;
+  editedAt: string;
 }
+
+export type PostSummary = Pick<
+  Post,
+ 'id' | 'tags' | 'title' | 'slug' | 'summary' | 'thumbnail' | 'publishedAt' | 'editedAt'
+>;
 
 export interface Article {
   id: number;
