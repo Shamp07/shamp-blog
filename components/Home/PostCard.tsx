@@ -122,8 +122,8 @@ const Content = styled.p({
   textOverflow: 'ellipsis',
   display: '-webkit-box',
   lineHeight: 1.5,
-  '-webkitLineClamp': '4',
-  '-webkitBoxOrient': 'vertical',
+  webkitLineClamp: '4',
+  webkitBoxOrient: 'vertical',
 });
 
 const Section = styled.a({
