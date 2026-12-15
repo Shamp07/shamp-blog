@@ -1,8 +1,8 @@
 import React from 'react';
+import { GetServerSideProps } from 'next';
 
 import Home from '@components/Home';
 import * as T from '@types';
-import { GetServerSideProps } from 'next';
 
 interface Props {
   posts: T.Post[];
@@ -11,8 +11,9 @@ interface Props {
 const Page = ({ posts }: Props) => <Home posts={posts} isTemporary={false} />;
 
 export const getServerSideProps: GetServerSideProps<Props> = async () => {
-  const { query } = await import('@database');
-  const { items } = await query<T.Post>({
+  const database = await import('@database');
+
+  const { items } = await database.query<T.Post>({
     TableName: 'blog-post',
     IndexName: 'postStatus-publishedAt-index',
     KeyConditionExpression: 'postStatus = :status',

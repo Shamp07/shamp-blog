@@ -1,19 +1,41 @@
 import React from 'react';
-import { NextPageContext } from 'next';
+import { GetServerSideProps } from 'next';
+import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 
-import stores from '@stores';
 import Article from '@components/Article';
+import * as T from '@types';
 
-const Post = () => <Article />;
+interface Props {
+  post?: T.Post
+}
 
-Post.getInitialProps = async ({ query }: NextPageContext) => {
-  const { postStore } = stores();
+const Post = ({ post }: Props) => <Article post={post} />;
 
-  const postId = String(query.postId);
+export const getServerSideProps: GetServerSideProps<Props> = async (context) => {
+  const database = await import('@database');
 
-  await postStore.getPost(postId);
+  const postId = String(context.params?.postId);
+  try {
+    const post = await database.update<T.Post>({
+      TableName: 'blog-post',
+      Key: { id: postId },
+      UpdateExpression: 'ADD viewCount :one',
+      ConditionExpression: 'attribute_exists(id) AND postStatus = :published',
+      ExpressionAttributeValues: { ':one': 1, ':published': 'PUBLISHED' },
+      ReturnValues: 'ALL_NEW',
+    });
 
-  return {};
+    return { props: { post } };
+  } catch (error) {
+    if (error instanceof ConditionalCheckFailedException) {
+      return { props: { post: undefined } };
+    }
+    throw error;
+  }
+};
+
+Post.defaultProps = {
+  post: undefined,
 };
 
 export default Post;

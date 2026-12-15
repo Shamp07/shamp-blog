@@ -1,19 +1,6 @@
 import React from 'react';
-import { NextPageContext } from 'next';
 
-import stores from '@stores';
-import Article from '@components/Article';
-
-const Post = () => <Article />;
-
-Post.getInitialProps = async ({ query }: NextPageContext) => {
-  const { postStore } = stores();
-
-  const postId = String(query.postId);
-
-  await postStore.getPost(postId);
-
-  return {};
-};
+// TODO: 추후 slug 없이 postId로만 접근하는 분기 추가 예정
+const Post = () => <></>;
 
 export default Post;

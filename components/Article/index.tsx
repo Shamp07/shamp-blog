@@ -18,19 +18,22 @@ import NotExist from './NotExist';
 
 const ARTICLE_TITLE_SUFFIX = ' - Shamp Blog';
 
-const Article = () => {
+interface Props {
+  post?: T.Post;
+}
+
+const Article = ({ post }: Props) => {
   const router = useRouter();
 
-  const { postStore, signStore, utilStore } = stores();
-  const { article } = postStore;
+  const { signStore, utilStore } = stores();
   const { userData } = signStore;
 
-  if (!article) return <NotExist />;
+  if (!post) return <NotExist />;
 
   const {
     id, title, content, publishedAt, editedAt,
     tags, summary, thumbnail,
-  } = article;
+  } = post;
 
   const mutation = useMutation(() => axios.delete('/api/post', { params: { id } }));
 
@@ -101,6 +104,10 @@ const Article = () => {
       </Container>
     </Root>
   );
+};
+
+Article.defaultProps = {
+  post: undefined,
 };
 
 const Root = styled.div({
