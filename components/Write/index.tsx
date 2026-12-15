@@ -24,7 +24,7 @@ interface Form {
   onChangeContent(value: string): void;
   onKeyPress(event: KeyboardEvent<HTMLInputElement>): void;
   onDelete(event: MouseEvent<HTMLElement>): void;
-  onLoadEditPost(article: T.EditArticle): void;
+  onLoadEditPost(article: T.EditPost): void;
 }
 
 const Write = () => {
@@ -73,7 +73,7 @@ const Write = () => {
     return data;
   };
 
-  const getMutation = useMutation<T.Response<T.EditArticle>, Error, void>(getEditPost);
+  const getMutation = useMutation<T.Response<T.EditPost>, Error, void>(getEditPost);
 
   useEffect(() => {
     if (router.query.id) getMutation.mutate();

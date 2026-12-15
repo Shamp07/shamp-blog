@@ -9,9 +9,9 @@ const Post = () => <Article />;
 Post.getInitialProps = async ({ query }: NextPageContext) => {
   const { postStore } = stores();
 
-  const titleId = String(query.titleId);
+  const postId = String(query.postId);
 
-  await postStore.getPost(titleId);
+  await postStore.getPost(postId);
 
   return {};
 };

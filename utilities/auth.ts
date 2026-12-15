@@ -34,10 +34,10 @@ export const isAdmin = ({ req, res }: NextPageContext) => {
 
 export const verifyAuthToken = (token?: string) => {
   let decodedToken: T.AuthToken | undefined;
-   if (!token) {
+  if (!token) {
     return {
       success: false,
-    }
+    };
   }
 
   try {
@@ -45,10 +45,10 @@ export const verifyAuthToken = (token?: string) => {
     return {
       success: true,
       userData: decodedToken,
-    }
+    };
   } catch (e) {
     return {
       success: false,
-    }
+    };
   }
-}
+};

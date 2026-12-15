@@ -43,8 +43,8 @@ export enum Auth {
 export type Tag = string;
 
 export interface Post {
-  id: number;
-  tags: string;
+  id: string;
+  tags: string[];
   title: string;
   slug: string;
   content: string;
@@ -54,25 +54,9 @@ export interface Post {
   editedAt: string;
 }
 
-export type PostSummary = Pick<
-  Post,
- 'id' | 'tags' | 'title' | 'slug' | 'summary' | 'thumbnail' | 'publishedAt' | 'editedAt'
->;
+export type PostSummary = Pick<Post, 'id' | 'tags' | 'title' | 'slug' | 'summary' | 'thumbnail' | 'publishedAt' | 'editedAt'>;
 
-export interface Article {
-  id: number;
-  tags: string[];
-  title: string;
-  content: string;
-  shortContent: string;
-  thumbnail: string;
-  viewCnt: number;
-  likeCnt: number;
-  time: string;
-  modifiedTime: string;
-}
-
-export type EditArticle = Pick<Article, 'id' | 'tags' | 'title' | 'content'>;
+export type EditPost = Pick<Post, 'id' | 'tags' | 'title' | 'content'>;
 
 export interface User {
   id: number;

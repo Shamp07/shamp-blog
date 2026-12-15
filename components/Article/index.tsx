@@ -13,6 +13,7 @@ import stores from '@stores';
 import * as T from '@types';
 import { MediaQuery } from '@constants/styles';
 import { Page } from '@utilities/route';
+import { formatRelative } from '@utilities/date';
 import NotExist from './NotExist';
 
 const ARTICLE_TITLE_SUFFIX = ' - Shamp Blog';
@@ -27,8 +28,8 @@ const Article = () => {
   if (!article) return <NotExist />;
 
   const {
-    id, title, content, time, modifiedTime,
-    tags, shortContent, thumbnail,
+    id, title, content, publishedAt, editedAt,
+    tags, summary, thumbnail,
   } = article;
 
   const mutation = useMutation(() => axios.delete('/api/post', { params: { id } }));
@@ -62,7 +63,7 @@ const Article = () => {
     </Link>
   ));
 
-  const description = shortContent.replace(/\n/g, ' ').trim().substring(0, 150);
+  const description = summary.replace(/\n/g, ' ').trim().substring(0, 150);
 
   return (
     <Root>
@@ -87,7 +88,7 @@ const Article = () => {
         <HeadWrapper>
           <Title>{title}</Title>
           <DetailWrapper>
-            <span>{modifiedTime || time}</span>
+            <span>{formatRelative(editedAt || publishedAt)}</span>
             {options}
           </DetailWrapper>
           <TagWrapper>

@@ -4,10 +4,10 @@ import * as T from '@types';
 import axios from 'axios';
 
 export interface PostStore {
-  article: T.Article | null;
+  article: T.Post | null;
   getPosts(): Promise<T.Post[]>;
   getTemporaryPosts(): Promise<T.Post[]>;
-  getPost(titleId: T.Post['id']): Promise<void>;
+  getPost(postId: T.Post['id']): Promise<void>;
 }
 
 const postStore: PostStore = {
@@ -20,8 +20,8 @@ const postStore: PostStore = {
     const { data } = yield axios.get(`${process.env.BASE_PATH}/api/post/list/temporary`);
     return data.result;
   }),
-  getPost: flow(function* (this: PostStore, titleId) {
-    const { data } = yield axios.get(`${process.env.BASE_PATH}/api/post`, { params: { titleId } });
+  getPost: flow(function* (this: PostStore, postId) {
+    const { data } = yield axios.get(`${process.env.BASE_PATH}/api/post`, { params: { postId } });
     this.article = data.result;
   }),
 };
