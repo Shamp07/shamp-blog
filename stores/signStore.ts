@@ -3,8 +3,8 @@ import cookie from 'js-cookie';
 import axios from 'axios';
 
 import * as T from '@types';
-import utilStore from './utilStore';
 import { verifyAuthToken } from '@utilities/auth';
+import utilStore from './utilStore';
 
 export interface SignStore {
   authChecked: boolean;
@@ -34,7 +34,7 @@ const signStore: SignStore = {
       const { data } = yield axios.get(`${process.env.BASE_PATH}/api/user/cookie`);
       this.userData = data.userData;
     }
-    
+
     signStore.authChecked = true;
   }),
   async signIn(signInForm) {

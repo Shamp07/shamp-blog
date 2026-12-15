@@ -8,7 +8,8 @@
     "dev": "NODE_OPTIONS=--openssl-legacy-provider node server.js",
     "build": "next build",
     "deploy": "serverless",
-    "lint": "eslint  \"./**/*.ts\" \"./**/*.tsx\""
+    "lint": "eslint  \"./**/*.ts\" \"./**/*.tsx\" \"./**/*.js\"",
+    "check": "tsc --noEmit && npm run lint"
   },
   "repository": {
     "type": "git",

@@ -1,5 +1,6 @@
 const rtf = new Intl.RelativeTimeFormat('ko', { numeric: 'always' });
 
+// eslint-disable-next-line import/prefer-default-export
 export const formatRelative = (iso: string, now = Date.now()) => {
   const date = new Date(iso);
   const sec = Math.floor((now - date.getTime()) / 1000);
@@ -12,4 +13,4 @@ export const formatRelative = (iso: string, now = Date.now()) => {
   return new Intl.DateTimeFormat('ko-KR', {
     year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Seoul',
   }).format(date);
-}
+};

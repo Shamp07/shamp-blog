@@ -15,7 +15,7 @@ interface Props {
 
 const PostCard = ({ post, isTemporary }: Props) => {
   const {
-    id, title, slug, publishedAt, editedAt, 
+    id, title, slug, publishedAt, editedAt,
     summary, thumbnail,
   } = post;
 

@@ -3,7 +3,6 @@ import App, { AppContext } from 'next/app';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import { QueryClient, QueryClientProvider } from 'react-query';
-import axios from 'axios';
 import { config } from '@fortawesome/fontawesome-svg-core';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 

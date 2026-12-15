@@ -115,3 +115,6 @@ logs/*.log
 
 # OSX file
 .DS_Store
+
+# Visual Studio Code file
+.vscode/settings.json
