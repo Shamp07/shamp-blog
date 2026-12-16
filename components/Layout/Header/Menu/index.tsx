@@ -2,16 +2,16 @@ import React from 'react';
 import { observer } from 'mobx-react-lite';
 import styled from '@emotion/styled';
 
-import stores from '@stores';
+import { useAuth } from '@hooks/auth';
 import Authed from './Authed';
 import Unauthed from './Unauthed';
 
 const Menu = () => {
-  const { signStore } = stores();
-  const { userData, authChecked } = signStore;
-  if (!authChecked) return null;
+  const { isLoading, data } = useAuth();
 
-  const userMenu = userData ? <Authed /> : <Unauthed />;
+  if (isLoading) return null;
+
+  const userMenu = data ? <Authed /> : <Unauthed />;
 
   return (
     <Root>

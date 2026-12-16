@@ -1,10 +1,4 @@
-import { RootStore } from '@stores';
 import { NextApiRequest } from 'next';
-import { AppProps } from 'next/app';
-
-export interface MyAppProps extends AppProps {
-  initialMobxState: RootStore;
-}
 
 export interface NextApiRequestToken extends NextApiRequest {
   decodedToken: AuthToken;
@@ -12,14 +6,16 @@ export interface NextApiRequestToken extends NextApiRequest {
 
 export type EncodedAuthToken = string;
 
-export interface AuthToken {
-  id: number;
-  email: string;
-  name: string;
-  adminFl: boolean;
-  verifyFl: boolean;
+export interface AuthToken extends Pick<User, 'adminFl'> {
+  sub: string;
   iat: number;
   exp: number;
+}
+
+export interface User {
+  id: number;
+  name: string;
+  adminFl: boolean;
 }
 
 export enum RequestMethod {
@@ -57,15 +53,6 @@ export interface Post {
 export type PostSummary = Pick<Post, 'id' | 'tags' | 'title' | 'slug' | 'summary' | 'thumbnail' | 'publishedAt' | 'editedAt'>;
 
 export type EditPost = Pick<Post, 'id' | 'tags' | 'title' | 'content'>;
-
-export interface User {
-  id: number;
-  name: string;
-  verifyFl: boolean;
-  adminFl: boolean;
-  exp: number;
-  iat: number;
-}
 
 export enum Device {
   MOBILE = 'mobile',

@@ -53,7 +53,10 @@
       ],
       "@types": [
         "types"
-      ]
+      ],
+      "@hooks/*": [
+        "hooks/*"
+      ],
     },
     "lib": [
       "dom",
@@ -76,6 +79,7 @@
     "./config",
     "./constants",
     "./types",
+    "./hooks",
     "./server.js",
     "./next.config.js",
     "./next-env.d.ts"

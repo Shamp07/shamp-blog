@@ -11,6 +11,7 @@ import Avatar from '@mui/material/Avatar';
 import stores from '@stores';
 import dsPalette from '@constants/ds-palette';
 import { Page } from '@utilities/route';
+import { useAuth } from '@hooks/auth';
 
 interface MenuObservable {
   element: HTMLButtonElement | null;
@@ -22,7 +23,8 @@ const Profile = () => {
   const router = useRouter();
 
   const { signStore } = stores();
-  const { userData } = signStore;
+
+  const { data: userData } = useAuth();
   if (!userData) return null;
 
   const menu = useLocalObservable<MenuObservable>(() => ({

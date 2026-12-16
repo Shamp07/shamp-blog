@@ -8,10 +8,7 @@ const authMiddleware = (
   handler: Function, type: T.Auth,
 ) => async (request: T.NextApiRequestToken, response: NextApiResponse) => {
   if (!('auth' in request.cookies)) {
-    response.status(200).json({
-      success: false,
-      message: '로그인 해주세요.',
-    });
+    response.status(200).json({ user: null });
   }
 
   let decodedToken: T.AuthToken | undefined;
@@ -20,24 +17,17 @@ const authMiddleware = (
     try {
       decodedToken = jwt.verify(auth, config.secret) as T.AuthToken;
     } catch (e) {
-      response.status(200).json({
-        success: false,
-      });
+      response.status(401).end();
     }
   }
 
   if (decodedToken) {
     request.decodedToken = decodedToken;
-    if (type === T.Auth.ADMIN) {
-      if (decodedToken.adminFl) {
-        await handler(request, response);
-      } else {
-        response.status(200).json({
-          success: false,
-        });
-      }
-    } else {
+
+    if ((type === T.Auth.ADMIN && decodedToken.adminFl) || type !== T.Auth.ADMIN) {
       await handler(request, response);
+    } else {
+      response.status(403).end();
     }
   }
 };

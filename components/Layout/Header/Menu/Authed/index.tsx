@@ -2,18 +2,17 @@ import React from 'react';
 import styled from '@emotion/styled';
 import Link from 'next/link';
 
-import stores from '@stores';
 import dsPalette from '@constants/ds-palette';
 import { MediaQuery } from '@constants/styles';
 import * as T from '@types';
 import { Page } from '@utilities/route';
+import { useAuth } from '@hooks/auth';
 import Profile from './Profile';
 
 const Authed = () => {
-  const { signStore } = stores();
-  const { userData } = signStore;
+  const { data } = useAuth();
 
-  const writeButton = userData?.adminFl ? (
+  const writeButton = data?.adminFl ? (
     <Link href={Page.WRITE} passHref>
       <Write>글 작성</Write>
     </Link>

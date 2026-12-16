@@ -1,15 +1,11 @@
-import { observable, flow } from 'mobx';
+import { observable } from 'mobx';
 import cookie from 'js-cookie';
 import axios from 'axios';
 
 import * as T from '@types';
-import { verifyAuthToken } from '@utilities/auth';
 import utilStore from './utilStore';
 
 export interface SignStore {
-  authChecked: boolean;
-  userData: T.User | null;
-  authCheck(token?: string): void;
   signIn(form: {
     email: string;
     password: string;
@@ -17,26 +13,7 @@ export interface SignStore {
   signOut(): void;
 }
 
-export const initialSign: Pick<SignStore, 'authChecked' | 'userData'> = {
-  authChecked: false,
-  userData: null,
-};
-
 const signStore: SignStore = {
-  authChecked: false,
-  userData: null,
-  authCheck: flow(function* (this: SignStore, token) {
-    const isInServer = typeof window === 'undefined';
-    if (isInServer) {
-      const { userData } = verifyAuthToken(token);
-      this.userData = userData ?? null;
-    } else {
-      const { data } = yield axios.get(`${process.env.BASE_PATH}/api/user/cookie`);
-      this.userData = data.userData;
-    }
-
-    signStore.authChecked = true;
-  }),
   async signIn(signInForm) {
     const res = await axios.post('/api/user/login', signInForm);
     return res.data;
@@ -44,19 +21,18 @@ const signStore: SignStore = {
   signOut() {
     utilStore.closeHeaderMenu();
     cookie.remove('auth');
-    this.userData = null;
+    // this.userData = null;
   },
 };
 
 export default (() => {
   let instance: SignStore | undefined;
-  const initialize = (initialState = initialSign) => ({
+  const initialize = () => ({
     ...signStore,
-    ...initialState,
   });
-  return (initialState = initialSign) => {
+  return () => {
     if (!instance) {
-      instance = initialize(initialState);
+      instance = initialize();
     }
     return observable(instance);
   };

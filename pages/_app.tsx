@@ -1,13 +1,11 @@
 import React, { useEffect } from 'react';
-import App, { AppContext } from 'next/app';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { config } from '@fortawesome/fontawesome-svg-core';
+import { AppProps } from 'next/app';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 
-import * as T from '@types';
-import stores from '@stores';
 import Layout from '@components/Layout';
 import { pageView } from '@utilities/ga';
 
@@ -15,9 +13,7 @@ config.autoAddCss = false;
 
 const queryClient = new QueryClient();
 
-const MyApp = ({ Component, pageProps, initialMobxState }: T.MyAppProps) => {
-  if (typeof window !== 'undefined') stores(initialMobxState);
-
+const MyApp = ({ Component, pageProps }: AppProps) => {
   const router = useRouter();
 
   useEffect(() => {
@@ -59,17 +55,6 @@ const MyApp = ({ Component, pageProps, initialMobxState }: T.MyAppProps) => {
       </QueryClientProvider>
     </>
   );
-};
-
-MyApp.getInitialProps = async (context: AppContext) => {
-  const store = stores();
-  await store.signStore.authCheck(context.ctx.req?.headers.cookie);
-
-  const appProps = await App.getInitialProps(context);
-  return {
-    ...appProps,
-    initialMobxState: store,
-  };
 };
 
 export default MyApp;

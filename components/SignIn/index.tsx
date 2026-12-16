@@ -4,7 +4,6 @@ import { observer, useLocalObservable } from 'mobx-react-lite';
 import { useMutation } from 'react-query';
 import styled from '@emotion/styled';
 import { useRouter } from 'next/router';
-import cookie from 'js-cookie';
 
 import stores from '@stores';
 import dsPalette from '@constants/ds-palette';
@@ -52,8 +51,9 @@ const SignIn = () => {
 
   useEffect(() => {
     if (mutation.isSuccess && mutation.data.result) {
-      cookie.set('auth', mutation.data.result, { expires: 2 });
-      signStore.authCheck();
+      // 추후 쿠키 저장을 API 단에서 처리되도록 변경 예정 및 invalidateQueries 추가 예정
+      // cookie.set('auth', mutation.data.result, { expires: 2 });
+      // signStore.authCheck();
       router.push(Page.HOME);
     }
   }, [mutation.isSuccess]);

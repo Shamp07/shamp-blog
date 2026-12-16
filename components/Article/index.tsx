@@ -14,6 +14,7 @@ import * as T from '@types';
 import { MediaQuery } from '@constants/styles';
 import { Page } from '@utilities/route';
 import { formatRelative } from '@utilities/date';
+import { useAuth } from '@hooks/auth';
 import NotExist from './NotExist';
 
 const ARTICLE_TITLE_SUFFIX = ' - Shamp Blog';
@@ -25,8 +26,9 @@ interface Props {
 const Article = ({ post }: Props) => {
   const router = useRouter();
 
-  const { signStore, utilStore } = stores();
-  const { userData } = signStore;
+  const { utilStore } = stores();
+
+  const { data: userData } = useAuth();
 
   if (!post) return <NotExist />;
 
