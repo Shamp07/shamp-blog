@@ -2,7 +2,7 @@ import React, { ChangeEvent, useEffect, CSSProperties } from 'react';
 import { observer, useLocalObservable } from 'mobx-react-lite';
 import styled from '@emotion/styled';
 import { useMutation } from 'react-query';
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 
 import dsPalette from '@constants/ds-palette';
 import TextField from '@atoms/TextField';
@@ -10,23 +10,23 @@ import Button from '@atoms/Button';
 import { emailValidator, passwordValidator } from '@utilities/validators';
 import * as T from '@types';
 
-enum UI {
+enum RegisterForm {
   EMAIL = 'EMAIL',
   USERNAME = 'USERNAME',
   PASSWORD = 'PASSWORD',
   PASSWORD_CHECK = 'PASSWORD_CHECK',
 }
 
-interface UIError {
+interface RegisterFormError {
   isError: boolean;
   message?: string;
 }
 
-const INITIAL_ERRORS: Record<UI, UIError> = {
-  [UI.EMAIL]: { isError: false },
-  [UI.USERNAME]: { isError: false },
-  [UI.PASSWORD]: { isError: false },
-  [UI.PASSWORD_CHECK]: { isError: false },
+const INITIAL_ERRORS: Record<RegisterForm, RegisterFormError> = {
+  [RegisterForm.EMAIL]: { isError: false },
+  [RegisterForm.USERNAME]: { isError: false },
+  [RegisterForm.PASSWORD]: { isError: false },
+  [RegisterForm.PASSWORD_CHECK]: { isError: false },
 };
 
 interface Props {
@@ -57,7 +57,7 @@ const Form = ({ setEmail, next }: Props) => {
       this.errors = INITIAL_ERRORS;
 
       if (!emailValidator(email)) {
-        this.errors[UI.EMAIL] = {
+        this.errors[RegisterForm.EMAIL] = {
           isError: true,
           message: '이메일 형식이 올바르지 않습니다. 다시 입력해주세요.',
         };
@@ -65,7 +65,7 @@ const Form = ({ setEmail, next }: Props) => {
       }
 
       if (!name.trim()) {
-        this.errors[UI.USERNAME] = {
+        this.errors[RegisterForm.USERNAME] = {
           isError: true,
           message: '이름을 다시 입력해주세요.',
         };
@@ -74,7 +74,7 @@ const Form = ({ setEmail, next }: Props) => {
 
       const message = passwordValidator(password, passwordCheck);
       if (message) {
-        this.errors[UI.PASSWORD] = {
+        this.errors[RegisterForm.PASSWORD] = {
           isError: true,
           message,
         };
@@ -84,15 +84,15 @@ const Form = ({ setEmail, next }: Props) => {
       return true;
     },
     setEmailDuplicateError() {
-      this.errors[UI.EMAIL] = {
+      this.errors[RegisterForm.EMAIL] = {
         isError: true,
         message: '이미 사용중이거나 탈퇴한 아이디입니다.',
       };
     },
   }));
 
-  const mutation = useMutation<T.Response, Error, void>(async () => {
-    const { data } = await axios.post('/api/user', form.values);
+  const mutation = useMutation<void, AxiosError<T.SignUpErrorResponse>, void>(async () => {
+    const { data } = await axios.post('/api/users', form.values);
     return data;
   });
 
@@ -103,15 +103,15 @@ const Form = ({ setEmail, next }: Props) => {
   };
 
   useEffect(() => {
-    if (mutation.isSuccess) {
-      if (mutation.data.code === 2) {
-        form.setEmailDuplicateError();
-      } else {
-        setEmail(form.values.email);
-        next();
-      }
+    if (mutation.isError && mutation.error.response?.data.code === 'EMAIL_DUPLICATED') {
+      form.setEmailDuplicateError();
     }
-  }, [mutation.isSuccess]);
+
+    if (mutation.isSuccess) {
+      setEmail(form.values.email);
+      next();
+    }
+  }, [mutation.isSuccess, mutation.isError, mutation.error]);
 
   const isAvailable = Object.values(form.values).every((str) => str.trim());
 
@@ -125,9 +125,9 @@ const Form = ({ setEmail, next }: Props) => {
           name="email"
           onChange={form.onChange}
           value={form.values.email}
-          helperText={form.errors[UI.EMAIL].message}
+          helperText={form.errors[RegisterForm.EMAIL].message}
           description="회원가입을 위해서 해당 이메일을 통해 인증이 필요합니다."
-          error={form.errors[UI.EMAIL].isError}
+          error={form.errors[RegisterForm.EMAIL].isError}
         />
         <TextField
           label="이름"
@@ -135,7 +135,7 @@ const Form = ({ setEmail, next }: Props) => {
           name="name"
           onChange={form.onChange}
           value={form.values.name}
-          error={form.errors[UI.USERNAME].isError}
+          error={form.errors[RegisterForm.USERNAME].isError}
         />
         <TextField
           type="password"
@@ -144,7 +144,7 @@ const Form = ({ setEmail, next }: Props) => {
           name="password"
           onChange={form.onChange}
           value={form.values.password}
-          error={form.errors[UI.PASSWORD].isError}
+          error={form.errors[RegisterForm.PASSWORD].isError}
         />
         <TextField
           type="password"
@@ -153,15 +153,20 @@ const Form = ({ setEmail, next }: Props) => {
           name="passwordCheck"
           onChange={form.onChange}
           value={form.values.passwordCheck}
-          helperText={form.errors[UI.PASSWORD].message}
-          error={form.errors[UI.PASSWORD].isError}
+          helperText={form.errors[RegisterForm.PASSWORD].message}
+          error={form.errors[RegisterForm.PASSWORD].isError}
           description="8~16자 영문 대 소문자, 숫자, 특수문자를 사용해주세요."
         />
       </Wrapper>
       <Notice>
         <ul>
-          <li>비밀번호는 단방향 암호화가 진행되어 블로그 주인조차 알 방법이 없습니다.</li>
-          <li>블로그는 오픈 소스로 공개되어있습니다.</li>
+          <li>비밀번호는 단방향 암호화되어 블로그 주인조차 알 방법이 없습니다.</li>
+          <li>
+            블로그는
+            {' '}
+            <GithubLink href="https://github.com/Shamp07/shamp-blog" target="_blank">오픈 소스</GithubLink>
+            로 공개되어있습니다.
+          </li>
         </ul>
       </Notice>
       <Button
@@ -175,6 +180,10 @@ const Form = ({ setEmail, next }: Props) => {
     </div>
   );
 };
+
+const GithubLink = styled.a({
+  color: dsPalette.themePrimary.toString(),
+});
 
 const Title = styled.h1({
   marginBottom: '1rem',

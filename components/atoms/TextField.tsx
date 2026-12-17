@@ -6,6 +6,7 @@ import { TextFieldProps } from '@mui/material/TextField/TextField';
 import dsPalette from '@constants/ds-palette';
 
 type Props = TextFieldProps & {
+  maxLength?: number;
   description?: string;
   borderless?: boolean;
   customStyles?: CSSProperties;
@@ -27,6 +28,7 @@ const TextField = ({
   onKeyPress,
   borderless,
   customStyles,
+  maxLength,
 }: Props) => (
   <Root
     borderless={borderless}
@@ -44,12 +46,14 @@ const TextField = ({
       helperText={helperText}
       error={error}
       onKeyPress={onKeyPress}
+      inputProps={{ maxLength }}
     />
     {description && <Description>{description}</Description>}
   </Root>
 );
 
 TextField.defaultProps = {
+  maxLength: undefined,
   description: undefined,
   onKeyPress: undefined,
   borderless: false,

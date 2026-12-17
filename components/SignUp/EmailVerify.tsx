@@ -1,12 +1,13 @@
 import React, { ChangeEvent, CSSProperties, useEffect } from 'react';
 import { observer, useLocalObservable } from 'mobx-react-lite';
 import { useMutation } from 'react-query';
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 
 import TextField from '@atoms/TextField';
 import styled from '@emotion/styled';
 import Button from '@atoms/Button';
 import * as T from '@types';
+import { CircularProgress } from '@mui/material';
 
 interface Props {
   email: string;
@@ -19,17 +20,21 @@ const EmailVerify = ({ email, next }: Props) => {
       code: '',
     },
     error: false,
+    errorMessage: '',
     onChange(event: ChangeEvent<HTMLInputElement>) {
       this.values.code = event.target.value;
     },
     setError(isError: boolean) {
       this.error = isError;
     },
+    setErrorMessage(message: string) {
+      this.errorMessage = message;
+    },
   }));
 
-  const sendMutation = useMutation(() => axios.post('/api/user/email/send', { email }));
-  const verifyMutation = useMutation<T.Response, Error, void>(async () => {
-    const { data } = await axios.post('/api/user/email/verify', { email, code: form.values.code });
+  const sendMutation = useMutation(() => axios.post('/api/users/email-verifications', { email }));
+  const verifyMutation = useMutation<void, AxiosError<T.VerifiactionErrorResponse>>(async () => {
+    const { data } = await axios.post('/api/users/email-verifications/confirm', { email, code: Number(form.values.code) });
     return data;
   });
 
@@ -38,20 +43,29 @@ const EmailVerify = ({ email, next }: Props) => {
   }, []);
 
   useEffect(() => {
-    if (verifyMutation.isSuccess) {
-      if (verifyMutation.data.code === 1) {
-        next();
-      } else {
-        form.setError(true);
-      }
+    if (verifyMutation.isError && verifyMutation.error.response?.data.code === 'VERIFICATION_CODE_MISMATCH') {
+      form.setErrorMessage('인증번호가 일치하지 않습니다. 다시 확인해 주세요.');
+      form.setError(true);
     }
-  }, [verifyMutation.isSuccess]);
+
+    if (verifyMutation.isSuccess) {
+      next();
+    }
+  }, [verifyMutation.isSuccess, verifyMutation.isError, verifyMutation.error]);
 
   const onVerify = () => {
     verifyMutation.mutate();
   };
 
   const isAvailable = form.values.code.length === 6;
+
+  if (sendMutation.isLoading) {
+    return (
+      <ProgressWrapper>
+        <CircularProgress aria-label="Loading…" />
+      </ProgressWrapper>
+    );
+  }
 
   return (
     <div>
@@ -63,8 +77,9 @@ const EmailVerify = ({ email, next }: Props) => {
           variant="standard"
           onChange={form.onChange}
           value={form.values.code}
-          helperText="이메일로 발송된 인증번호를 입력해주세요."
+          helperText={form.error ? form.errorMessage : '이메일로 발송된 인증번호를 입력해주세요.'}
           error={form.error}
+          maxLength={6}
         />
       </Wrapper>
       <Button
@@ -93,6 +108,11 @@ const Wrapper = styled.div({
 const Description = styled.div({
   fontSize: '.875rem',
   marginBottom: '20px',
+});
+
+const ProgressWrapper = styled.div({
+  display: 'flex',
+  justifyContent: 'center',
 });
 
 const signUpButtonStyles: CSSProperties = {

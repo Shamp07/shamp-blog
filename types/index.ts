@@ -13,10 +13,50 @@ export interface AuthToken extends Pick<User, 'adminFl'> {
 }
 
 export interface User {
-  id: number;
+  id: string;
   name: string;
   adminFl: boolean;
 }
+
+export const USER_STATUS = {
+  UNVERIFIED: 'UNVERIFIED',
+  ACTIVE: 'ACTIVE',
+  DELETED: 'DELETED',
+} as const;
+
+export type UserStatus = (typeof USER_STATUS)[keyof typeof USER_STATUS];
+
+export const USER_ROLE = {
+  USER: 'USER',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type UserRole = (typeof USER_ROLE)[keyof typeof USER_ROLE];
+
+export interface UserItem extends Pick<User, 'id' | 'name'> {
+  userId?: User['id'];
+  salt: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  userStatus: UserStatus;
+  verificationCode?: number;
+  createdAt: string;
+}
+
+type UserDataInconsistent = 'USER_DATA_INCONSISTENT';
+
+type SignUpErrorCode = 'EMAIL_DUPLICATED' | UserDataInconsistent;
+
+type VerificationErrorCode = 'VERIFICATION_CODE_MISMATCH' | 'USER_NOT_FOUND' | UserDataInconsistent;
+
+export type SignUpErrorResponse = {
+  code: SignUpErrorCode,
+};
+
+export type VerifiactionErrorResponse = {
+  code: VerificationErrorCode,
+};
 
 export enum RequestMethod {
   GET = 'GET',
