@@ -12,6 +12,8 @@ import stores from '@stores';
 import dsPalette from '@constants/ds-palette';
 import { Page } from '@utilities/route';
 import { useAuth } from '@hooks/auth';
+import { useSignOut } from '@hooks/user';
+import * as T from '@types';
 
 interface MenuObservable {
   element: HTMLButtonElement | null;
@@ -21,8 +23,7 @@ interface MenuObservable {
 
 const Profile = () => {
   const router = useRouter();
-
-  const { signStore } = stores();
+  const { utilStore } = stores();
 
   const { data: userData } = useAuth();
   if (!userData) return null;
@@ -37,13 +38,21 @@ const Profile = () => {
     },
   }));
 
-  const onSignOut = () => signStore.signOut();
+  const signOutMutation = useSignOut();
+
+  const onSignOut = () => {
+    signOutMutation.mutate();
+    utilStore.closeHeaderMenu();
+  };
+
   const onTemporaryPost = () => {
     menu.close();
     router.push(Page.TEMPORARIES);
   };
 
-  const temporaryPostItem = userData.adminFl ? (
+  const isAdmin = userData.role === T.USER_ROLE.ADMIN;
+
+  const temporaryPostItem = isAdmin ? (
     <ProfileMenuItem onClick={onTemporaryPost}>임시 글</ProfileMenuItem>
   ) : null;
 

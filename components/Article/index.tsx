@@ -55,7 +55,9 @@ const Article = ({ post }: Props) => {
     });
   };
 
-  const options = userData?.adminFl ? (
+  const isAdmin = userData?.role === T.USER_ROLE.ADMIN;
+
+  const options = isAdmin ? (
     <OptionWrapper>
       <Option onClick={onModify}>수정</Option>
       <Option onClick={onDelete}>삭제</Option>

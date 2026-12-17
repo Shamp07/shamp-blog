@@ -6,7 +6,7 @@ export interface NextApiRequestToken extends NextApiRequest {
 
 export type EncodedAuthToken = string;
 
-export interface AuthToken extends Pick<User, 'adminFl'> {
+export interface AuthToken extends Pick<User, 'role'> {
   sub: string;
   iat: number;
   exp: number;
@@ -15,7 +15,7 @@ export interface AuthToken extends Pick<User, 'adminFl'> {
 export interface User {
   id: string;
   name: string;
-  adminFl: boolean;
+  role: UserRole;
 }
 
 export const USER_STATUS = {
@@ -33,30 +33,37 @@ export const USER_ROLE = {
 
 export type UserRole = (typeof USER_ROLE)[keyof typeof USER_ROLE];
 
-export interface UserItem extends Pick<User, 'id' | 'name'> {
+export interface UserItem extends User {
   userId?: User['id'];
   salt: string;
   email: string;
   password: string;
-  role: UserRole;
-  userStatus: UserStatus;
+  userStatus: 'UNVERIFIED' | 'ACTIVE' | 'DELETED';
   verificationCode?: number;
   createdAt: string;
 }
 
 type UserDataInconsistent = 'USER_DATA_INCONSISTENT';
 
+type UserNotFound = 'USER_NOT_FOUND';
+
+type InvaildCredentials = 'INVALID_CREDENTIALS';
+
 type SignUpErrorCode = 'EMAIL_DUPLICATED' | UserDataInconsistent;
 
-type VerificationErrorCode = 'VERIFICATION_CODE_MISMATCH' | 'USER_NOT_FOUND' | UserDataInconsistent;
+type VerificationErrorCode = 'VERIFICATION_CODE_MISMATCH' | UserNotFound | UserDataInconsistent;
 
-export type SignUpErrorResponse = {
-  code: SignUpErrorCode,
+type SignInErrorCode = UserNotFound | InvaildCredentials | UserDataInconsistent | 'ACCOUNT_DELETED' | 'EMAIL_NOT_VERIFIED';
+
+type ErrorResponse<T> = {
+  code: T
 };
 
-export type VerifiactionErrorResponse = {
-  code: VerificationErrorCode,
-};
+export type SignUpErrorResponse = ErrorResponse<SignUpErrorCode>;
+
+export type VerifiactionErrorResponse = ErrorResponse<VerificationErrorCode>;
+
+export type SignInErrorResponse = ErrorResponse<SignInErrorCode>;
 
 export enum RequestMethod {
   GET = 'GET',
@@ -69,11 +76,6 @@ export interface Response<R = undefined> {
   success: boolean;
   result?: R;
   code?: number;
-}
-
-export enum Auth {
-  USER = 'user',
-  ADMIN = 'admin',
 }
 
 export type Tag = string;

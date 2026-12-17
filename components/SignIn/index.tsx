@@ -1,7 +1,7 @@
 import React, { ChangeEvent, KeyboardEvent, useEffect } from 'react';
 import Link from 'next/link';
 import { observer, useLocalObservable } from 'mobx-react-lite';
-import { useMutation } from 'react-query';
+import { useMutation, useQueryClient } from 'react-query';
 import styled from '@emotion/styled';
 import { useRouter } from 'next/router';
 
@@ -16,6 +16,7 @@ import { Page } from '@utilities/route';
 const SignIn = () => {
   const router = useRouter();
   const { signStore } = stores();
+  const queryClient = useQueryClient();
 
   const form = useLocalObservable(() => ({
     values: {
@@ -50,10 +51,8 @@ const SignIn = () => {
   };
 
   useEffect(() => {
-    if (mutation.isSuccess && mutation.data.result) {
-      // 추후 쿠키 저장을 API 단에서 처리되도록 변경 예정 및 invalidateQueries 추가 예정
-      // cookie.set('auth', mutation.data.result, { expires: 2 });
-      // signStore.authCheck();
+    if (mutation.isSuccess) {
+      queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
       router.push(Page.HOME);
     }
   }, [mutation.isSuccess]);

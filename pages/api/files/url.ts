@@ -49,4 +49,4 @@ export const config = {
   },
 };
 
-export default authMiddleware(handler, T.Auth.ADMIN);
+export default authMiddleware(handler, T.USER_ROLE.ADMIN);

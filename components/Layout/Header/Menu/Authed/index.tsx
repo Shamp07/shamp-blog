@@ -12,7 +12,9 @@ import Profile from './Profile';
 const Authed = () => {
   const { data } = useAuth();
 
-  const writeButton = data?.adminFl ? (
+  const isAdmin = data?.role === T.USER_ROLE.ADMIN;
+
+  const writeButton = isAdmin ? (
     <Link href={Page.WRITE} passHref>
       <Write>글 작성</Write>
     </Link>
