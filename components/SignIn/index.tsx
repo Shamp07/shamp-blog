@@ -4,8 +4,8 @@ import { observer, useLocalObservable } from 'mobx-react-lite';
 import { useMutation, useQueryClient } from 'react-query';
 import styled from '@emotion/styled';
 import { useRouter } from 'next/router';
+import axios from 'axios';
 
-import stores from '@stores';
 import dsPalette from '@constants/ds-palette';
 import { LoadingButton } from '@atoms/Button';
 import TextField from '@atoms/TextField';
@@ -15,7 +15,6 @@ import { Page } from '@utilities/route';
 
 const SignIn = () => {
   const router = useRouter();
-  const { signStore } = stores();
   const queryClient = useQueryClient();
 
   const form = useLocalObservable(() => ({
@@ -36,14 +35,17 @@ const SignIn = () => {
     },
   }));
 
-  const mutation = useMutation<T.Response<T.EncodedAuthToken>, Error, void>(
-    () => signStore.signIn(form.values),
+  const mutation = useMutation<void, Error, { email: string; password: string }>(
+    async (signInForm) => {
+      const { data } = await axios.post('/api/users/sign-in', signInForm);
+      return data;
+    },
   );
 
   const isAvailable = form.values.email.trim() && form.values.password.trim();
 
   const onSignIn = () => {
-    if (isAvailable) mutation.mutate();
+    if (isAvailable) mutation.mutate(form.values);
   };
 
   const onEnter = (event: KeyboardEvent<HTMLInputElement>) => {

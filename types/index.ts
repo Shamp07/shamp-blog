@@ -89,12 +89,22 @@ export interface Post {
   summary: string;
   thumbnail: string;
   publishedAt: string;
+  updatedAt: string;
   editedAt: string;
+  postStatus: PostStatus;
 }
+
+export const POST_STATUS = {
+  PUBLISHED: 'PUBLISHED',
+  DRAFT: 'DRAFT',
+  DELETED: 'DELETED',
+} as const;
+
+export type PostStatus = (typeof POST_STATUS)[keyof typeof POST_STATUS];
 
 export type PostSummary = Pick<Post, 'id' | 'tags' | 'title' | 'slug' | 'summary' | 'thumbnail' | 'publishedAt' | 'editedAt'>;
 
-export type EditPost = Pick<Post, 'id' | 'tags' | 'title' | 'content'>;
+export type EditPost = Pick<Post, 'id' | 'tags' | 'title' | 'content' | 'postStatus'>;
 
 export enum Device {
   MOBILE = 'mobile',

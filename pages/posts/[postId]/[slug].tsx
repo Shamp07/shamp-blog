@@ -6,7 +6,7 @@ import Article from '@components/Article';
 import * as T from '@types';
 
 interface Props {
-  post?: T.Post
+  post: T.Post | undefined;
 }
 
 const Post = ({ post }: Props) => <Article post={post} />;
@@ -32,10 +32,6 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
     }
     throw error;
   }
-};
-
-Post.defaultProps = {
-  post: undefined,
 };
 
 export default Post;

@@ -1,6 +1,8 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import {
   DynamoDBDocumentClient, GetCommand, GetCommandInput,
+  PutCommand,
+  PutCommandInput,
   QueryCommand, QueryCommandInput, TransactWriteCommand,
   TransactWriteCommandInput, UpdateCommand, UpdateCommandInput,
 } from '@aws-sdk/lib-dynamodb';
@@ -30,6 +32,10 @@ export async function get<T>(input: GetCommandInput) {
   return Item as T | undefined;
 }
 
-export async function TransactionWrite(input: TransactWriteCommandInput) {
+export async function transactionWrite(input: TransactWriteCommandInput) {
   await docClient.send(new TransactWriteCommand(input));
+}
+
+export async function put(input: PutCommandInput) {
+  await docClient.send(new PutCommand(input));
 }

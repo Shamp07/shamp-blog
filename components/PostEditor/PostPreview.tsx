@@ -9,7 +9,7 @@ interface Props {
   content: string | null;
 }
 
-const ViewerSection = ({ title, content }: Props) => (
+const PostPreview = ({ title, content }: Props) => (
   <Root>
     <PostViewer>
       <Title>{title}</Title>
@@ -37,4 +37,4 @@ const Title = styled.h1({
   fontWeight: 800,
 });
 
-export default ViewerSection;
+export default PostPreview;

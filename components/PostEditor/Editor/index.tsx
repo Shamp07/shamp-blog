@@ -48,12 +48,12 @@ const WysiwygEditor = ({ content, onChange }: Props) => {
         async addImageBlobHook(blob, callback) {
           const formData = new FormData();
           formData.append('image', blob);
-          const { data } = await axios.post('/api/files/url', formData, {
+          const { data } = await axios.post('/api/images', formData, {
             headers: {
               'Content-type': 'multipart/form-data',
             },
           });
-          callback(data.result);
+          callback(data);
           return false;
         },
       }}

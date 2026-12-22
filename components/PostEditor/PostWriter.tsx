@@ -3,24 +3,22 @@ import React, {
 } from 'react';
 import { useRouter } from 'next/router';
 import { observer, useLocalObservable } from 'mobx-react-lite';
-import { useMutation } from 'react-query';
+import { useMutation, useQueryClient } from 'react-query';
+import axios, { AxiosError } from 'axios';
 import styled from '@emotion/styled';
-import axios from 'axios';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 
 import Button from '@atoms/Button';
 import TextField from '@atoms/TextField';
 import dsPalette from '@constants/ds-palette';
 import { Page } from '@utilities/route';
+import * as T from '@types';
+import stores from '@stores';
+import { usePostForEdit } from '@hooks/post';
 import Editor from './Editor';
 
-interface WriteMutationVariables {
-  id?: number;
-  title: Props['title'];
-  tags: Props['tags'];
-  content: Props['content'];
-  isTemporary: boolean;
+interface WriteMutationVariables extends Pick<T.Post, 'title' | 'content' | 'tags'> {
+  id?: T.Post['id'];
+  isDraft: boolean;
 }
 
 interface Props {
@@ -34,7 +32,7 @@ interface Props {
   onDelete(event: MouseEvent<HTMLElement>): void;
 }
 
-const WriteSection = ({
+const PostWriter = ({
   title,
   tag,
   tags,
@@ -45,48 +43,84 @@ const WriteSection = ({
   onKeyPress,
 }: Props) => {
   const router = useRouter();
+  const { utilStore } = stores();
+  const queryClient = useQueryClient();
 
   const state = useLocalObservable(() => ({
-    isTemporary: false,
-    setTemporary(value: boolean) {
-      this.isTemporary = value;
+    isDraft: false,
+    setDraft(value: boolean) {
+      this.isDraft = value;
     },
   }));
 
-  const mutation = useMutation<unknown, Error, WriteMutationVariables>((data) => axios.post('/api/post', data));
-  const putMutation = useMutation<unknown, Error, WriteMutationVariables>((data) => axios.put('/api/post', data));
+  const { data: postData } = usePostForEdit();
+  const isEdit = router.query.id && typeof router.query.id === 'string';
+  const wasDraft = postData?.postStatus === T.POST_STATUS.DRAFT;
+
+  const mutation = useMutation<void, AxiosError, WriteMutationVariables>((data) => axios.post('/api/posts', data));
+  const putMutation = useMutation<void, AxiosError, WriteMutationVariables>(async (data) => {
+    await axios.put('/api/posts', data);
+
+    queryClient.invalidateQueries({ queryKey: ['posts', data.id] });
+  });
+  const deleteMutation = useMutation<void, AxiosError, T.Post['id']>((id) => axios.delete('/api/posts', { params: { id } }));
 
   useEffect(() => {
-    if (mutation.isSuccess || putMutation.isSuccess) {
-      if (state.isTemporary) moveToTemporaries();
+    if (mutation.isSuccess || putMutation.isSuccess || deleteMutation.isSuccess) {
+      if (state.isDraft) moveToDrafts();
       else moveToHome();
     }
-  }, [mutation.isSuccess, putMutation.isSuccess, state.isTemporary]);
+  }, [mutation.isSuccess, putMutation.isSuccess, deleteMutation.isSuccess, state.isDraft]);
 
   const moveToHome = () => router.push(Page.HOME);
-  const moveToTemporaries = () => router.push(Page.TEMPORARIES);
+  const moveToDrafts = () => router.push(Page.DRAFTS);
 
-  const addPost = (isTemporary: WriteMutationVariables['isTemporary']) => {
+  const addPost = (isDraft: boolean) => {
     if (!title.trim() || !tags.length || !content?.trim()) {
       return;
     }
 
-    state.setTemporary(isTemporary);
+    state.setDraft(isDraft);
 
     const data = {
-      title, tags, content, isTemporary,
+      title, content, isDraft, tags,
     };
 
-    if (router.query.id) {
+    if (router.query.id && typeof router.query.id === 'string') {
       const { id } = router.query;
-      putMutation.mutate({ id: Number(id), ...data });
+      putMutation.mutate({ id, ...data });
     } else {
       mutation.mutate(data);
     }
   };
 
   const onAddPost = () => addPost(false);
-  const onTemporaryAddPost = () => addPost(true);
+  const onAddDraftPost = () => addPost(true);
+
+  const onDeleteDraftPost = () => {
+    const { id } = router.query;
+    if (typeof id !== 'string') return;
+
+    state.setDraft(true);
+
+    utilStore.openPopup({
+      type: T.PopupType.CONFIRM,
+      description: '정말로 글을 삭제하겠습니까?',
+      callback: () => deleteMutation.mutate(id),
+    });
+  };
+
+  const deleteButton = isEdit ? (
+    <Button
+      size="small"
+      variant="outlined"
+      customStyles={buttonStyles}
+      onClick={onDeleteDraftPost}
+      color="error"
+    >
+      삭제
+    </Button>
+  ) : null;
 
   return (
     <Root>
@@ -120,21 +154,21 @@ const WriteSection = ({
       <WriteFooter>
         <Button
           size="small"
-          variant="text"
+          variant="outlined"
           customStyles={buttonStyles}
           onClick={moveToHome}
         >
-          <Icon icon={faArrowLeft} />
           나가기
         </Button>
         <ButtonWrapper>
+          {deleteButton}
           <Button
             size="small"
-            variant="text"
+            variant="outlined"
             customStyles={buttonStyles}
-            onClick={onTemporaryAddPost}
+            onClick={onAddDraftPost}
           >
-            임시저장
+            임시 저장
           </Button>
           <Button
             color="primary"
@@ -143,7 +177,7 @@ const WriteSection = ({
             customStyles={buttonStyles}
             onClick={onAddPost}
           >
-            작성
+            {isEdit && !wasDraft ? '수정' : '발행'}
           </Button>
         </ButtonWrapper>
       </WriteFooter>
@@ -176,10 +210,6 @@ const WriteFooter = styled.div({
   height: '4rem',
   width: '100%',
   boxShadow: 'rgb(0 0 0 / 10%) 0 0 8px',
-});
-
-const Icon = styled(FontAwesomeIcon)({
-  marginRight: '.5rem',
 });
 
 const ButtonWrapper = styled.div({
@@ -219,7 +249,7 @@ const Tag = styled.div({
 
 const buttonStyles: CSSProperties = {
   height: '2.5rem',
-  fontSize: '1.125rem',
+  fontSize: '1rem',
   padding: '0 1.25rem',
 };
 
@@ -236,4 +266,4 @@ const titleInputStyles: CSSProperties = {
   fontWeight: 800,
 };
 
-export default observer(WriteSection);
+export default observer(PostWriter);

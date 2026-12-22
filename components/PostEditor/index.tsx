@@ -3,15 +3,14 @@ import React, {
 } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { useMutation } from 'react-query';
 import { observer, useLocalObservable } from 'mobx-react-lite';
 import styled from '@emotion/styled';
-import axios from 'axios';
 
 import * as T from '@types';
 import dsPalette from '@constants/ds-palette';
-import WriteSection from './WriteSection';
-import ViewerSection from './ViewerSection';
+import { usePostForEdit } from '@hooks/post';
+import PostWriter from './PostWriter';
+import PostPreview from './PostPreview';
 
 interface Form {
   inputs: {
@@ -24,10 +23,10 @@ interface Form {
   onChangeContent(value: string): void;
   onKeyPress(event: KeyboardEvent<HTMLInputElement>): void;
   onDelete(event: MouseEvent<HTMLElement>): void;
-  onLoadEditPost(article: T.EditPost): void;
+  onLoadEditPost(post: Omit<T.EditPost, 'postStatus'>): void;
 }
 
-const Write = () => {
+const PostEditor = () => {
   const router = useRouter();
 
   const form = useLocalObservable<Form>(() => ({
@@ -57,8 +56,8 @@ const Write = () => {
       const idx = this.tags.indexOf(event.currentTarget.innerText);
       if (idx > -1) this.tags.splice(idx, 1);
     },
-    onLoadEditPost(article) {
-      const { title, content, tags } = article;
+    onLoadEditPost(post) {
+      const { title, content, tags } = post;
       form.inputs = {
         title,
         content,
@@ -68,24 +67,23 @@ const Write = () => {
     },
   }));
 
-  const getEditPost = async () => {
-    const { data } = await axios.get('/api/post/edit', { params: { id: router.query.id } });
-    return data;
-  };
-
-  const getMutation = useMutation<T.Response<T.EditPost>, Error, void>(getEditPost);
+  const { data, isSuccess } = usePostForEdit();
 
   useEffect(() => {
-    if (router.query.id) getMutation.mutate();
-  }, []);
+    if (isSuccess && data) {
+      const {
+        id, title, content, tags,
+      } = data;
 
-  useEffect(() => {
-    if (getMutation.isSuccess && getMutation.data.result) {
-      form.onLoadEditPost(getMutation.data.result);
+      form.onLoadEditPost({
+        id, title, content, tags,
+      });
     } else if (!router.query.id) {
       form.onChangeContent('');
     }
-  }, [getMutation.isSuccess]);
+  }, [isSuccess, data]);
+
+  if (router.query.id && !isSuccess) return null;
 
   return (
     <Root>
@@ -93,7 +91,7 @@ const Write = () => {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet" />
       </Head>
-      <WriteSection
+      <PostWriter
         title={form.inputs.title}
         tag={form.inputs.tag}
         tags={form.tags}
@@ -103,7 +101,7 @@ const Write = () => {
         onKeyPress={form.onKeyPress}
         onDelete={form.onDelete}
       />
-      <ViewerSection
+      <PostPreview
         title={form.inputs.title}
         content={form.inputs.content}
       />
@@ -120,4 +118,4 @@ const Root = styled.div({
   background: dsPalette.themeWhite.toString(),
 });
 
-export default observer(Write);
+export default observer(PostEditor);

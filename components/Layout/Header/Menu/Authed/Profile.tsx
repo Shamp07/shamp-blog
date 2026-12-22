@@ -45,15 +45,15 @@ const Profile = () => {
     utilStore.closeHeaderMenu();
   };
 
-  const onTemporaryPost = () => {
+  const onDraftPost = () => {
     menu.close();
-    router.push(Page.TEMPORARIES);
+    router.push(Page.DRAFTS);
   };
 
   const isAdmin = userData.role === T.USER_ROLE.ADMIN;
 
-  const temporaryPostItem = isAdmin ? (
-    <ProfileMenuItem onClick={onTemporaryPost}>임시 글</ProfileMenuItem>
+  const draftPostItem = isAdmin ? (
+    <ProfileMenuItem onClick={onDraftPost}>임시 글</ProfileMenuItem>
   ) : null;
 
   return (
@@ -70,7 +70,7 @@ const Profile = () => {
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
       >
-        {temporaryPostItem}
+        {draftPostItem}
         <ProfileMenuItem onClick={onSignOut}>로그아웃</ProfileMenuItem>
       </ProfileMenu>
     </>

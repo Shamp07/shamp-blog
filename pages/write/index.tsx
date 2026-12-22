@@ -1,23 +1,17 @@
-// import React from 'react';
-// import { NextPageContext } from 'next';
+import React from 'react';
+import { GetServerSideProps } from 'next';
 
-// import Write from '@components/Write';
-// import { isAdmin } from '@utilities/auth';
-// import { Page } from '@utilities/route';
+import PostEditor from '@components/PostEditor';
+import { Page } from '@utilities/route';
+import * as T from '@types';
+import { authenticate } from '@middleware/auth';
 
-// const WritePage = () => <Write />;
+const WritePage = () => <PostEditor />;
 
-// WritePage.getInitialProps = (context: NextPageContext) => {
-//   if (!isAdmin(context)) {
-//     const { res } = context;
+export const getServerSideProps: GetServerSideProps = async ({ req }) => {
+  const result = await authenticate(req.cookies.token, T.USER_ROLE.ADMIN);
+  if (!result.ok) return { redirect: { destination: Page.HOME, permanent: false } };
+  return { props: {} };
+};
 
-//     res?.writeHead(307, { Location: Page.HOME });
-//     res?.end();
-//   }
-
-//   return {};
-// };
-
-// export default WritePage;
-
-export {};
+export default WritePage;

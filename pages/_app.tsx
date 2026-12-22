@@ -11,7 +11,13 @@ import { pageView } from '@utilities/ga';
 
 config.autoAddCss = false;
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60 * 1000,
+    },
+  },
+});
 
 const MyApp = ({ Component, pageProps }: AppProps) => {
   const router = useRouter();

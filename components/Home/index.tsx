@@ -8,12 +8,12 @@ import * as T from '@types';
 
 interface Props {
   posts: T.Post[];
-  isTemporary: boolean;
+  isDraft: boolean;
 }
 
-const Home = ({ posts, isTemporary }: Props) => {
+const Home = ({ posts, isDraft }: Props) => {
   const postCards = posts.map((post) => (
-    <PostCard key={post.id} post={post} isTemporary={isTemporary} />
+    <PostCard key={post.id} post={post} isDraft={isDraft} />
   ));
 
   return (

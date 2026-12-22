@@ -10,12 +10,12 @@ import { formatRelative } from '@utilities/date';
 
 interface Props {
   post: T.Post;
-  isTemporary: boolean;
+  isDraft: boolean;
 }
 
-const PostCard = ({ post, isTemporary }: Props) => {
+const PostCard = ({ post, isDraft }: Props) => {
   const {
-    id, title, slug, publishedAt, editedAt,
+    id, title, slug, publishedAt, updatedAt,
     summary, thumbnail,
   } = post;
 
@@ -25,7 +25,7 @@ const PostCard = ({ post, isTemporary }: Props) => {
     </ImageWrapper>
   ) : null;
 
-  const path = isTemporary ? `${Page.WRITE}?id=${id}` : `${Page.POST}/${id}/${slug}`;
+  const path = isDraft ? `${Page.WRITE}/${id}` : `${Page.POSTS}/${id}/${slug}`;
 
   return (
     <Root>
@@ -40,7 +40,7 @@ const PostCard = ({ post, isTemporary }: Props) => {
       </Link>
       <Footer>
         <div>
-          {formatRelative(editedAt || publishedAt)}
+          {formatRelative(updatedAt || publishedAt)}
         </div>
       </Footer>
     </Root>

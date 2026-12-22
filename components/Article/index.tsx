@@ -37,14 +37,14 @@ const Article = ({ post }: Props) => {
     tags, summary, thumbnail,
   } = post;
 
-  const mutation = useMutation(() => axios.delete('/api/post', { params: { id } }));
+  const mutation = useMutation(() => axios.delete('/api/posts', { params: { id } }));
 
   useEffect(() => {
     if (mutation.isSuccess) router.push(Page.HOME);
   }, [mutation.isSuccess]);
 
-  const onModify = () => {
-    router.push(`/write?id=${id}`);
+  const onEdit = () => {
+    router.push(`${Page.WRITE}/${id}`);
   };
 
   const onDelete = () => {
@@ -59,7 +59,7 @@ const Article = ({ post }: Props) => {
 
   const options = isAdmin ? (
     <OptionWrapper>
-      <Option onClick={onModify}>수정</Option>
+      <Option onClick={onEdit}>수정</Option>
       <Option onClick={onDelete}>삭제</Option>
     </OptionWrapper>
   ) : null;

@@ -3,8 +3,6 @@ const withPlugins = require('next-compose-plugins');
 const withImages = require('next-images');
 const path = require('path');
 
-const multerConfig = require('./config/multer-s3-config.json');
-
 const DEVELOPMENT_BASE_PATH = 'https://dev.shamp.kr';
 const PRODUCTION_BASE_PATH = 'https://shamp.kr';
 
@@ -20,7 +18,7 @@ module.exports = withPlugins([withImages], {
     },
   },
   images: {
-    domains: [multerConfig.bucketURL],
+    domains: [process.env.IMAGE_BASE_PATH],
   },
   exclude: path.resolve(__dirname, 'assets/icon'),
   webpack(config, { webpack }) {

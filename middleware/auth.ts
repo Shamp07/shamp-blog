@@ -1,38 +1,49 @@
 import jwt from 'jsonwebtoken';
 import { NextApiResponse } from 'next';
 
+import * as database from '@database';
 import config from '@config/jwt.config.json';
 import * as T from '@types';
+import { USER_TABLE } from '@constants/database';
 
-const authMiddleware = (
-  handler: Function, type: T.UserRole,
-) => async (request: T.NextApiRequestToken, response: NextApiResponse) => {
-  if (!('token' in request.cookies)) return response.status(200).json({ user: null });
+type AuthResult =
+  | { ok: true; token: T.AuthToken }
+  | { ok: false; status: 401 | 403; reason: 'NO_TOKEN' | 'INVALID_TOKEN' | 'FORBIDDEN' };
 
-  let decodedToken: T.AuthToken | undefined;
-  const { token } = request.cookies;
-  if (token) {
-    try {
-      decodedToken = jwt.verify(token, config.secret) as T.AuthToken;
-    } catch (e) {
-      return response.status(401).end();
-    }
+export const authenticate = async (
+  token: string | undefined, role: T.UserRole,
+): Promise<AuthResult> => {
+  if (!token) return { ok: false, status: 401, reason: 'NO_TOKEN' };
+
+  let decoded: T.AuthToken;
+  try {
+    decoded = jwt.verify(token, config.secret) as T.AuthToken;
+  } catch {
+    return { ok: false, status: 401, reason: 'INVALID_TOKEN' };
   }
 
-  if (decodedToken) {
-    request.decodedToken = decodedToken;
+  if (role !== T.USER_ROLE.ADMIN) return { ok: true, token: decoded };
 
-    if (
-      (type === T.USER_ROLE.ADMIN && decodedToken.role === T.USER_ROLE.ADMIN)
-       || type !== T.USER_ROLE.ADMIN
-    ) {
-      await handler(request, response);
-    } else {
-      return response.status(403).end();
-    }
+  const user = await database.get<Pick<T.UserItem, 'role' | 'userStatus'>>({
+    TableName: USER_TABLE,
+    Key: { id: decoded.sub },
+  });
+
+  if (user?.userStatus !== T.USER_STATUS.ACTIVE || user.role !== T.USER_ROLE.ADMIN) {
+    return { ok: false, status: 403, reason: 'FORBIDDEN' };
   }
 
-  return response.end();
+  return { ok: true, token: decoded };
+};
+
+export const authMiddleware = (handler: Function, role: T.UserRole) => async (
+  request: T.NextApiRequestToken, response: NextApiResponse,
+) => {
+  const result = await authenticate(request.cookies.token, role);
+  if (!result.ok) return response.status(result.status).end();
+
+  request.decodedToken = result.token;
+  return handler(request, response);
 };
 
 export default authMiddleware;
