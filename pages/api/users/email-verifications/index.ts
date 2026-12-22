@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 
-import smtpTransport from '@config/email.config';
+import smtpTransport from '@utilities/mail';
 import * as database from '@database';
 import cors from '@middleware/cors';
 import * as T from '@types';

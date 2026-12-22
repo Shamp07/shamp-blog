@@ -7,9 +7,7 @@ import {
   TransactWriteCommandInput, UpdateCommand, UpdateCommandInput,
 } from '@aws-sdk/lib-dynamodb';
 
-const client = new DynamoDBClient({
-  region: process.env.AWS_REGION,
-});
+const client = new DynamoDBClient();
 
 const docClient = DynamoDBDocumentClient.from(client, {
   marshallOptions: { removeUndefinedValues: true },

@@ -4,10 +4,10 @@ import crypto from 'crypto';
 
 import * as database from '@database';
 import cors from '@middleware/cors';
-import config from '@config/jwt.config.json';
 import * as T from '@types';
 import { USER_TABLE, USER_TABLE_EMAIL_PREFIX } from '@constants/database';
 
+const { JWT_SECRET } = process.env;
 const MAX_AGE = 30000;
 
 const handler = async (
@@ -53,7 +53,9 @@ const signIn = async (
 
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
 
-  const token = jwt.sign({ sub: id, role }, config.secret, { expiresIn: MAX_AGE });
+  if (!JWT_SECRET) return response.status(500).end();
+
+  const token = jwt.sign({ sub: id, role }, JWT_SECRET, { expiresIn: MAX_AGE });
 
   response.setHeader(
     'Set-Cookie',

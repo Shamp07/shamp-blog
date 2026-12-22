@@ -2,13 +2,12 @@ import jwt from 'jsonwebtoken';
 import { NextApiResponse } from 'next';
 
 import * as database from '@database';
-import config from '@config/jwt.config.json';
 import * as T from '@types';
 import { USER_TABLE } from '@constants/database';
 
 type AuthResult =
   | { ok: true; token: T.AuthToken }
-  | { ok: false; status: 401 | 403; reason: 'NO_TOKEN' | 'INVALID_TOKEN' | 'FORBIDDEN' };
+  | { ok: false; status: 401 | 403 | 500; reason: 'NO_TOKEN' | 'INVALID_TOKEN' | 'FORBIDDEN' | 'INTERNAL_ERROR' };
 
 export const authenticate = async (
   token: string | undefined, role: T.UserRole,
@@ -16,8 +15,11 @@ export const authenticate = async (
   if (!token) return { ok: false, status: 401, reason: 'NO_TOKEN' };
 
   let decoded: T.AuthToken;
+  const { JWT_SECRET } = process.env;
+  if (!JWT_SECRET) return { ok: false, status: 500, reason: 'INTERNAL_ERROR' };
+
   try {
-    decoded = jwt.verify(token, config.secret) as T.AuthToken;
+    decoded = jwt.verify(token, JWT_SECRET) as T.AuthToken;
   } catch {
     return { ok: false, status: 401, reason: 'INVALID_TOKEN' };
   }

@@ -29,7 +29,7 @@ const handler = nextConnect<NextApiRequest, NextApiResponse>({
   },
 })
   .post(upload.single('image'), (req, res) => {
-    res.status(200).json(`${process.env.IMAGE_BASE_PATH}/${req.file.key}`);
+    res.status(200).json(`${process.env.IMAGE_BASE_URL}/${req.file.key}`);
   });
 
 export const config = {

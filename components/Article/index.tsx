@@ -71,6 +71,7 @@ const Article = ({ post }: Props) => {
   ));
 
   const description = summary.replace(/\n/g, ' ').trim().substring(0, 150);
+  const path = router.asPath.split('?')[0].split('#')[0];
 
   return (
     <Root>
@@ -85,7 +86,7 @@ const Article = ({ post }: Props) => {
         <meta property="description" content={description} key="description" />
         <meta property="og:description" content={description} key="og-description" />
         <meta property="twitter:description" content={description} />
-        <meta property="og:url" content={`${process.env.BASE_PATH}${router.asPath}`} />
+        <meta property="og:url" content={`${process.env.NEXT_PUBLIC_SITE_URL}${path}`} />
         <meta property="og:type" content="article" key="og-type" />
         {thumbnail && <meta property="og:image" content={thumbnail} key="og-image" />}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
