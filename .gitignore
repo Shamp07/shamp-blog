@@ -116,3 +116,6 @@ logs/*.log
 
 # Visual Studio Code file
 .vscode/settings.json
+
+# mkcert
+/certifications/

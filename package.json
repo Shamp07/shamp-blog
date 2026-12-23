@@ -9,7 +9,8 @@
     "build": "next build",
     "deploy": "serverless",
     "lint": "eslint  \"./**/*.ts\" \"./**/*.tsx\" \"./**/*.js\"",
-    "check": "tsc --noEmit && npm run lint"
+    "check": "tsc --noEmit && npm run lint",
+    "cert": "mkdir -p certifications && mkcert -key-file certifications/dev.shamp.kr-key.pem -cert-file certifications/dev.shamp.kr.pem dev.shamp.kr"
   },
   "repository": {
     "type": "git",
@@ -25,6 +26,7 @@
     "@babel/core": "^7.12.10",
     "@babel/preset-env": "^7.12.11",
     "@babel/preset-react": "^7.12.10",
+    "@next/env": "^16.5.3",
     "@types/color": "^3.0.2",
     "@types/cookie": "^0.4.1",
     "@types/cors": "^2.8.9",

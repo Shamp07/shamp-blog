@@ -1,11 +1,13 @@
 const https = require('https');
+// eslint-disable-next-line import/no-extraneous-dependencies
+const { loadEnvConfig } = require('@next/env');
 
 const next = require('next');
 
 const path = require('path');
 const fs = require('fs');
 
-const sslConfig = require('./config/ssl.config.json');
+loadEnvConfig(process.cwd(), true);
 
 const SSL_PORT = 443;
 
@@ -13,8 +15,8 @@ const app = next({ dev: true });
 const handle = app.getRequestHandler();
 
 const options = {
-  key: fs.readFileSync(path.join(__dirname, sslConfig.local.key), 'utf8').toString(),
-  cert: fs.readFileSync(path.join(__dirname, sslConfig.local.cert), 'utf8').toString(),
+  key: fs.readFileSync(path.join(__dirname, process.env.SSL_KEY_PATH), 'utf8'),
+  cert: fs.readFileSync(path.join(__dirname, process.env.SSL_CERT_PATH), 'utf8'),
 };
 
 app.prepare().then(() => {
