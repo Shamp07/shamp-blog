@@ -3,11 +3,13 @@
   "version": "2.0.0",
   "description": "",
   "main": "index.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "NODE_OPTIONS=--openssl-legacy-provider node server.js",
-    "build": "next build",
-    "deploy": "serverless",
+    "build": "NODE_OPTIONS=--openssl-legacy-provider next build",
     "lint": "eslint  \"./**/*.ts\" \"./**/*.tsx\" \"./**/*.js\"",
     "check": "tsc --noEmit && npm run lint",
     "cert": "mkdir -p certifications && mkcert -key-file certifications/dev.shamp.kr-key.pem -cert-file certifications/dev.shamp.kr.pem dev.shamp.kr"
@@ -57,7 +59,6 @@
     "eslint-plugin-react": "^7.28.0",
     "eslint-plugin-react-hooks": "^4.3.0",
     "file-loader": "^6.2.0",
-    "serverless": "^2.72.3",
     "ts-loader": "^8.0.12",
     "ts-node": "^9.1.1",
     "typescript": "^4.1.3",
@@ -79,6 +80,7 @@
     "@svgr/webpack": "^5.5.0",
     "@toast-ui/editor": "^3.1.2",
     "@toast-ui/react-editor": "^3.1.2",
+    "@vercel/oidc-aws-credentials-provider": "^3.3.25",
     "axios": "^0.21.1",
     "color": "^3.2.1",
     "cookie": "^0.4.2",
@@ -99,7 +101,6 @@
     "nextjs-progressbar": "^0.0.13",
     "nodemailer": "^6.4.17",
     "nodemailer-smtp-transport": "^2.7.4",
-    "npm": "^8.5.3",
     "path": "^0.12.7",
     "prism-themes": "^1.9.0",
     "prismjs": "^1.25.0",

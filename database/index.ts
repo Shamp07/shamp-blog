@@ -6,8 +6,9 @@ import {
   QueryCommand, QueryCommandInput, TransactWriteCommand,
   TransactWriteCommandInput, UpdateCommand, UpdateCommandInput,
 } from '@aws-sdk/lib-dynamodb';
+import awsCredentials from './credentials';
 
-const client = new DynamoDBClient();
+const client = new DynamoDBClient({ credentials: awsCredentials });
 
 const docClient = DynamoDBDocumentClient.from(client, {
   marshallOptions: { removeUndefinedValues: true },

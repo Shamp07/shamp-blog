@@ -7,8 +7,9 @@ import { S3Client } from '@aws-sdk/client-s3';
 
 import * as T from '@types';
 import authMiddleware from '@middleware/auth';
+import awsCredentials from '@database/credentials';
 
-const s3 = new S3Client({ region: process.env.AWS_REGION });
+const s3 = new S3Client({ credentials: awsCredentials });
 
 const upload = multer({
   storage: multerS3({
