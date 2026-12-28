@@ -1,4 +1,4 @@
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { ConditionalCheckFailedException, DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import {
   DynamoDBDocumentClient,
   GetCommand,
@@ -19,6 +19,9 @@ const client = new DynamoDBClient({ credentials: awsCredentials });
 const docClient = DynamoDBDocumentClient.from(client, {
   marshallOptions: { removeUndefinedValues: true },
 });
+
+export const isConditionFailed = (error: unknown) =>
+  error instanceof ConditionalCheckFailedException;
 
 export async function query<T>(input: QueryCommandInput) {
   const { Items = [], LastEvaluatedKey } = await docClient.send(new QueryCommand(input));

@@ -33,13 +33,23 @@ export const USER_ROLE = {
 
 export type UserRole = (typeof USER_ROLE)[keyof typeof USER_ROLE];
 
+// 시각은 모두 epoch 밀리초
+export interface Verification {
+  code: string;
+  attempts: number;
+  sentAt: number;
+  expiresAt: number;
+  sendCount: number;
+  windowStartedAt: number;
+}
+
 export interface UserItem extends User {
   userId?: User['id'];
   salt?: string;
   email: string;
   password: string;
   userStatus: 'UNVERIFIED' | 'ACTIVE' | 'DELETED';
-  verificationCode?: number;
+  verification?: Verification;
   createdAt: string;
 }
 
@@ -51,7 +61,21 @@ type InvaildCredentials = 'INVALID_CREDENTIALS';
 
 type SignUpErrorCode = 'EMAIL_DUPLICATED' | UserDataInconsistent;
 
-type VerificationErrorCode = 'VERIFICATION_CODE_MISMATCH' | UserNotFound | UserDataInconsistent;
+type EmailAlreadyVerified = 'EMAIL_ALREADY_VERIFIED';
+
+type SendVerificationErrorCode =
+  | 'VERIFICATION_RESEND_COOLDOWN'
+  | 'VERIFICATION_SEND_LIMIT_EXCEEDED'
+  | EmailAlreadyVerified
+  | UserDataInconsistent;
+
+type VerificationErrorCode =
+  | 'VERIFICATION_CODE_MISMATCH'
+  | 'VERIFICATION_CODE_EXPIRED'
+  | 'VERIFICATION_ATTEMPTS_EXCEEDED'
+  | EmailAlreadyVerified
+  | UserNotFound
+  | UserDataInconsistent;
 
 type SignInErrorCode =
   | UserNotFound
@@ -66,7 +90,9 @@ type ErrorResponse<T> = {
 
 export type SignUpErrorResponse = ErrorResponse<SignUpErrorCode>;
 
-export type VerifiactionErrorResponse = ErrorResponse<VerificationErrorCode>;
+export type SendVerificationErrorResponse = ErrorResponse<SendVerificationErrorCode>;
+
+export type VerificationErrorResponse = ErrorResponse<VerificationErrorCode>;
 
 export type SignInErrorResponse = ErrorResponse<SignInErrorCode>;
 
