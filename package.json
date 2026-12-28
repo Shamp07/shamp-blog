@@ -29,7 +29,6 @@
   "homepage": "https://github.com/Shamp07/shamp-blog#readme",
   "devDependencies": {
     "@next/env": "^16.5.3",
-    "@svgr/webpack": "^8.1.0",
     "@types/cors": "^2.8.19",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.3.0",

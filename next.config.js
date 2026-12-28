@@ -12,12 +12,4 @@ module.exports = {
     // Vercel은 require()로 ESM을 불러오는 기능을 꺼 두는데, 이 패키지가 ESM 전용인 refractor를 require()한다.
     'react-syntax-highlighter',
   ],
-  turbopack: {
-    rules: {
-      '*.svg': {
-        loaders: ['@svgr/webpack'],
-        as: '*.js',
-      },
-    },
-  },
 };

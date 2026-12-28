@@ -2,15 +2,15 @@ import React from 'react';
 import styled from '@emotion/styled';
 import Link from 'next/link';
 
-import LogoSVG from '@assets/icon/logo.svg';
-import LogoTitleSVG from '@assets/icon/logo-title.svg';
 import { Page } from '@utilities/route';
+
+import { LogoIcon, LogoTitleIcon } from './LogoIcons';
 
 const Logo = () => (
   <Root>
     <Wrapper href={Page.HOME}>
-      <LogoSVG />
-      <LogoTitleSVG />
+      <LogoIcon />
+      <LogoTitleIcon />
     </Wrapper>
   </Root>
 );

@@ -14,7 +14,6 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": false,
     "paths": {
-      "@assets/*": ["./assets/*"],
       "@components/*": ["./components/*"],
       "@atoms/*": ["./components/atoms/*"],
       "@config/*": ["./config/*"],
