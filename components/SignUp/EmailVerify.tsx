@@ -22,15 +22,18 @@ const VERIFY_ERROR_MESSAGES: Partial<Record<T.VerificationErrorResponse['code'],
   VERIFICATION_CODE_MISMATCH: '인증번호가 일치하지 않습니다. 다시 확인해 주세요.',
   VERIFICATION_CODE_EXPIRED: '인증번호가 만료되었습니다. 재전송해 주세요.',
   VERIFICATION_ATTEMPTS_EXCEEDED: '인증번호를 5번 잘못 입력했습니다. 재전송해 주세요.',
+  SIGN_UP_REPLACED:
+    '같은 이메일로 다시 가입한 기록이 있습니다. 새로고침한 뒤 처음부터 다시 가입해 주세요.',
   EMAIL_ALREADY_VERIFIED: '이미 인증이 완료된 계정입니다. 로그인해 주세요.',
 };
 
 interface Props {
   email: string;
+  signUpToken: string;
   next(): void;
 }
 
-const EmailVerify = ({ email, next }: Props) => {
+const EmailVerify = ({ email, signUpToken, next }: Props) => {
   const form = useLocalObservable(() => ({
     values: {
       code: '',
@@ -70,6 +73,7 @@ const EmailVerify = ({ email, next }: Props) => {
       const { data } = await axios.post('/api/users/email-verifications/confirm', {
         email,
         code: form.values.code,
+        signUpToken,
       });
       return data;
     },

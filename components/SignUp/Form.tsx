@@ -30,11 +30,11 @@ const INITIAL_ERRORS: Record<RegisterForm, RegisterFormError> = {
 };
 
 interface Props {
-  setEmail(email: string): void;
+  setSignUp(email: string, signUpToken: string): void;
   next(): void;
 }
 
-const Form = ({ setEmail, next }: Props) => {
+const Form = ({ setSignUp, next }: Props) => {
   const form = useLocalObservable(() => ({
     values: {
       email: '',
@@ -89,13 +89,13 @@ const Form = ({ setEmail, next }: Props) => {
     },
   }));
 
-  const mutation = useMutation<void, AxiosError<T.SignUpErrorResponse>, void>({
+  const mutation = useMutation<T.SignUpResponse, AxiosError<T.SignUpErrorResponse>, void>({
     mutationFn: async () => {
       const { data } = await axios.post('/api/users', form.values);
       return data;
     },
-    onSuccess: () => {
-      setEmail(form.values.email);
+    onSuccess: ({ signUpToken }) => {
+      setSignUp(form.values.email, signUpToken);
       next();
     },
     onError: (error) => {
@@ -109,7 +109,7 @@ const Form = ({ setEmail, next }: Props) => {
     mutation.mutate();
   };
 
-  const isAvailable = Object.values(form.values).every((str) => str.trim());
+  const isAvailable = Object.values(form.values).every((str) => str.trim()) && !mutation.isPending;
 
   return (
     <div>
@@ -151,7 +151,7 @@ const Form = ({ setEmail, next }: Props) => {
           value={form.values.passwordCheck}
           helperText={form.errors[RegisterForm.PASSWORD].message}
           error={form.errors[RegisterForm.PASSWORD].isError}
-          description="8~16자 영문 대 소문자, 숫자, 특수문자를 사용해주세요."
+          description="8~20자 영문 대 소문자, 숫자, 특수문자를 사용해주세요."
         />
       </Wrapper>
       <Notice>

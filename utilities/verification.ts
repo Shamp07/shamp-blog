@@ -1,4 +1,4 @@
-import { randomInt, timingSafeEqual } from 'crypto';
+import { createHash, randomBytes, randomInt, timingSafeEqual } from 'crypto';
 
 import * as T from '@types';
 
@@ -51,5 +51,13 @@ export const createVerification = (
 export const isCodeFormat = (code: unknown): code is string =>
   typeof code === 'string' && /^\d{6}$/.test(code);
 
-export const isCodeEqual = (a: string, b: string) =>
+export const isSecretEqual = (a: string, b: string) =>
   a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+export const hashSignUpToken = (token: string) => createHash('sha256').update(token).digest('hex');
+
+// 가입 요청마다 새로 발급한다. 인증할 때 이 토큰을 확인해서, 저장된 비밀번호를 입력한 사람만 인증할 수 있게 한다.
+export const createSignUpToken = () => {
+  const token = randomBytes(32).toString('base64url');
+  return { token, tokenHash: hashSignUpToken(token) };
+};

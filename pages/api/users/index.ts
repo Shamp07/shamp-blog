@@ -6,6 +6,8 @@ import * as database from '@database';
 import * as T from '@types';
 import { USER_TABLE, USER_TABLE_EMAIL_PREFIX } from '@constants/database';
 import { hashPassword } from '@utilities/password';
+import { emailValidator, passwordValidator } from '@utilities/validators';
+import { createSignUpToken } from '@utilities/verification';
 
 const handler = async (request: T.NextApiRequestToken, response: NextApiResponse) => {
   await cors(request, response);
@@ -16,9 +18,14 @@ const handler = async (request: T.NextApiRequestToken, response: NextApiResponse
 
 const addUser = async (
   request: T.NextApiRequestToken,
-  response: NextApiResponse<T.SignUpErrorResponse>,
+  response: NextApiResponse<T.SignUpResponse | T.SignUpErrorResponse>,
 ) => {
   const { email, name, password } = request.body;
+
+  if (!isValidInput(email, name, password))
+    return response.status(400).json({ code: 'INVALID_INPUT' });
+
+  const { token, tokenHash } = createSignUpToken();
 
   const existingEmail = await database.get<Pick<T.UserItem, 'userId'>>({
     TableName: USER_TABLE,
@@ -37,23 +44,33 @@ const addUser = async (
     if (existingUser.userStatus !== T.USER_STATUS.UNVERIFIED)
       return response.status(409).json({ code: 'EMAIL_DUPLICATED' });
 
-    await database.update({
-      TableName: USER_TABLE,
-      Key: { id: existingEmail.userId },
-      UpdateExpression: 'SET #password = :password, #name = :name REMOVE salt',
-      ConditionExpression: 'userStatus = :unverified',
-      ExpressionAttributeNames: {
-        '#password': 'password',
-        '#name': 'name',
-      },
-      ExpressionAttributeValues: {
-        ':password': await hashPassword(password),
-        ':name': name,
-        ':unverified': T.USER_STATUS.UNVERIFIED,
-      },
-    });
+    try {
+      // 토큰도 함께 바꿔서, 이전에 가입을 시도한 쪽이 새 비밀번호로 된 계정을 인증하지 못하게 한다.
+      await database.update({
+        TableName: USER_TABLE,
+        Key: { id: existingEmail.userId },
+        UpdateExpression:
+          'SET #password = :password, #name = :name, signUpTokenHash = :tokenHash REMOVE salt',
+        ConditionExpression: 'userStatus = :unverified',
+        ExpressionAttributeNames: {
+          '#password': 'password',
+          '#name': 'name',
+        },
+        ExpressionAttributeValues: {
+          ':password': await hashPassword(password),
+          ':name': name,
+          ':tokenHash': tokenHash,
+          ':unverified': T.USER_STATUS.UNVERIFIED,
+        },
+      });
+    } catch (error) {
+      // 처리하는 사이에 인증이 끝난 경우
+      if (database.isConditionFailed(error))
+        return response.status(409).json({ code: 'EMAIL_DUPLICATED' });
+      throw error;
+    }
 
-    return response.status(201).end();
+    return response.status(201).json({ signUpToken: token });
   }
 
   const id = uuidv4();
@@ -65,6 +82,7 @@ const addUser = async (
     password: await hashPassword(password),
     role: T.USER_ROLE.USER,
     userStatus: T.USER_STATUS.UNVERIFIED,
+    signUpTokenHash: tokenHash,
     createdAt: new Date().toISOString(),
   };
 
@@ -87,7 +105,15 @@ const addUser = async (
     ],
   });
 
-  return response.status(201).end();
+  return response.status(201).json({ signUpToken: token });
 };
+
+const isValidInput = (email: unknown, name: unknown, password: unknown) =>
+  typeof email === 'string' &&
+  typeof name === 'string' &&
+  typeof password === 'string' &&
+  emailValidator(email) &&
+  name.trim() !== '' &&
+  !passwordValidator(password, password);
 
 export default handler;

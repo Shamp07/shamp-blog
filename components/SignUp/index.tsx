@@ -19,6 +19,7 @@ const SignUp = () => {
   const page = useLocalObservable(() => ({
     current: Page.FORM,
     email: '',
+    signUpToken: '',
     next() {
       this.current = (() => {
         switch (this.current) {
@@ -31,14 +32,17 @@ const SignUp = () => {
         }
       })();
     },
-    setEmail(email: string) {
+    setSignUp(email: string, signUpToken: string) {
       this.email = email;
+      this.signUpToken = signUpToken;
     },
   }));
 
   const pages = {
-    [Page.FORM]: <Form setEmail={page.setEmail} next={page.next} />,
-    [Page.EMAIL_VERIFY]: <EmailVerify email={page.email} next={page.next} />,
+    [Page.FORM]: <Form setSignUp={page.setSignUp} next={page.next} />,
+    [Page.EMAIL_VERIFY]: (
+      <EmailVerify email={page.email} signUpToken={page.signUpToken} next={page.next} />
+    ),
     [Page.DONE]: <Done />,
   };
 

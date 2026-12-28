@@ -4,7 +4,12 @@ import * as database from '@database';
 import cors from '@middleware/cors';
 import * as T from '@types';
 import { USER_TABLE, USER_TABLE_EMAIL_PREFIX } from '@constants/database';
-import { isCodeEqual, isCodeFormat, MAX_ATTEMPTS } from '@utilities/verification';
+import {
+  hashSignUpToken,
+  isCodeFormat,
+  isSecretEqual,
+  MAX_ATTEMPTS,
+} from '@utilities/verification';
 
 const handler = async (request: NextApiRequest, response: NextApiResponse) => {
   await cors(request, response);
@@ -18,7 +23,7 @@ const verifyUser = async (
   request: NextApiRequest,
   response: NextApiResponse<T.VerificationErrorResponse>,
 ) => {
-  const { email, code } = request.body;
+  const { email, code, signUpToken } = request.body;
 
   if (!isCodeFormat(code)) return response.status(400).json({ code: 'VERIFICATION_CODE_MISMATCH' });
 
@@ -30,7 +35,9 @@ const verifyUser = async (
 
   if (!existingEmail) return response.status(500).json({ code: 'USER_NOT_FOUND' });
 
-  const existingUser = await database.get<Pick<T.UserItem, 'id' | 'userStatus' | 'verification'>>({
+  const existingUser = await database.get<
+    Pick<T.UserItem, 'id' | 'userStatus' | 'verification' | 'signUpTokenHash'>
+  >({
     TableName: USER_TABLE,
     Key: { id: existingEmail.userId },
     ConsistentRead: true,
@@ -38,10 +45,17 @@ const verifyUser = async (
 
   if (!existingUser) return response.status(500).json({ code: 'USER_DATA_INCONSISTENT' });
 
-  const { id, userStatus, verification } = existingUser;
+  const { id, userStatus, verification, signUpTokenHash } = existingUser;
 
   if (userStatus !== T.USER_STATUS.UNVERIFIED)
     return response.status(409).json({ code: 'EMAIL_ALREADY_VERIFIED' });
+  // 마지막으로 가입을 요청한 쪽만 인증할 수 있다. 다른 사람이 비밀번호를 덮어썼다면 여기서 막힌다.
+  if (
+    typeof signUpToken !== 'string' ||
+    !signUpTokenHash ||
+    !isSecretEqual(hashSignUpToken(signUpToken), signUpTokenHash)
+  )
+    return response.status(409).json({ code: 'SIGN_UP_REPLACED' });
   if (!verification || verification.expiresAt <= Date.now())
     return response.status(400).json({ code: 'VERIFICATION_CODE_EXPIRED' });
   if (verification.attempts >= MAX_ATTEMPTS)
@@ -67,14 +81,16 @@ const verifyUser = async (
       },
     });
 
-    if (!isCodeEqual(verification.code, code))
+    if (!isSecretEqual(verification.code, code))
       return response.status(400).json({ code: 'VERIFICATION_CODE_MISMATCH' });
 
     await database.update({
       TableName: USER_TABLE,
       Key: { id },
-      UpdateExpression: 'SET userStatus = :active REMOVE #verification, verificationCode',
-      ConditionExpression: 'userStatus = :unverified AND #verification.#code = :issuedCode',
+      UpdateExpression:
+        'SET userStatus = :active REMOVE #verification, verificationCode, signUpTokenHash',
+      ConditionExpression:
+        'userStatus = :unverified AND #verification.#code = :issuedCode AND signUpTokenHash = :tokenHash',
       ExpressionAttributeNames: {
         '#verification': 'verification',
         '#code': 'code',
@@ -83,10 +99,11 @@ const verifyUser = async (
         ':active': T.USER_STATUS.ACTIVE,
         ':unverified': T.USER_STATUS.UNVERIFIED,
         ':issuedCode': verification.code,
+        ':tokenHash': signUpTokenHash,
       },
     });
   } catch (error) {
-    // 처리하는 사이에 인증번호가 재발급됐거나, 다른 요청이 남은 시도 횟수를 모두 쓴 경우
+    // 처리하는 사이에 인증번호가 재발급됐거나, 다시 가입했거나, 다른 요청이 남은 시도 횟수를 모두 쓴 경우
     if (database.isConditionFailed(error))
       return response.status(400).json({ code: 'VERIFICATION_CODE_MISMATCH' });
     throw error;

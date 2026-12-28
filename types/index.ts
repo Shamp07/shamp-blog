@@ -50,6 +50,7 @@ export interface UserItem extends User {
   password: string;
   userStatus: 'UNVERIFIED' | 'ACTIVE' | 'DELETED';
   verification?: Verification;
+  signUpTokenHash?: string;
   createdAt: string;
 }
 
@@ -59,7 +60,7 @@ type UserNotFound = 'USER_NOT_FOUND';
 
 type InvaildCredentials = 'INVALID_CREDENTIALS';
 
-type SignUpErrorCode = 'EMAIL_DUPLICATED' | UserDataInconsistent;
+type SignUpErrorCode = 'INVALID_INPUT' | 'EMAIL_DUPLICATED' | UserDataInconsistent;
 
 type EmailAlreadyVerified = 'EMAIL_ALREADY_VERIFIED';
 
@@ -73,6 +74,7 @@ type VerificationErrorCode =
   | 'VERIFICATION_CODE_MISMATCH'
   | 'VERIFICATION_CODE_EXPIRED'
   | 'VERIFICATION_ATTEMPTS_EXCEEDED'
+  | 'SIGN_UP_REPLACED'
   | EmailAlreadyVerified
   | UserNotFound
   | UserDataInconsistent;
@@ -87,6 +89,10 @@ type SignInErrorCode =
 type ErrorResponse<T> = {
   code: T;
 };
+
+export interface SignUpResponse {
+  signUpToken: string;
+}
 
 export type SignUpErrorResponse = ErrorResponse<SignUpErrorCode>;
 
