@@ -1,4 +1,7 @@
-import { marked } from 'marked';
+import { Marked, marked, type Token, type Tokens } from 'marked';
+
+const SUMMARY_LENGTH = 500;
+const SPACING_CHARACTER = ' ';
 
 const htmlEscapeToText = (text: string) =>
   text.replace(/&#[0-9]*;|&amp;/g, (escapeCode) => {
@@ -6,48 +9,60 @@ const htmlEscapeToText = (text: string) =>
     return String.fromCharCode(Number(escapeCode.match(/[0-9]+/)));
   });
 
-const SPACING_CHARACTER = ' ';
+// 글 목록과 meta description에 쓰는 요약. 마크다운 문법을 걷어내고 글자만 남긴다.
+const plainMarked = new Marked({
+  renderer: {
+    paragraph({ tokens }) {
+      return `${htmlEscapeToText(this.parser.parseInline(tokens))}\r\n`;
+    },
+    heading({ tokens }) {
+      return `${this.parser.parseInline(tokens)}${SPACING_CHARACTER}`;
+    },
+    strong({ tokens }) {
+      return this.parser.parseInline(tokens);
+    },
+    em({ tokens }) {
+      return this.parser.parseInline(tokens);
+    },
+    del({ tokens }) {
+      return this.parser.parseInline(tokens);
+    },
+    link({ tokens }) {
+      return this.parser.parseInline(tokens);
+    },
+    text(token) {
+      return 'tokens' in token && token.tokens ? this.parser.parseInline(token.tokens) : token.text;
+    },
+    blockquote({ tokens }) {
+      return this.parser.parse(tokens);
+    },
+    list({ items }) {
+      return items.map((item) => this.listitem(item)).join('');
+    },
+    listitem({ tokens }) {
+      return this.parser.parse(tokens);
+    },
+    codespan({ text }) {
+      return text;
+    },
+    br: () => '\n',
+    hr: () => '',
+    checkbox: () => '',
+    code: () => '',
+    image: () => '',
+    table: () => '',
+  },
+});
 
-export const renderPlain = () => {
-  const render = new marked.Renderer();
+export const renderSummary = (text: string) =>
+  plainMarked.parse(text, { async: false }).substring(0, SUMMARY_LENGTH);
 
-  render.paragraph = (text) => `${htmlEscapeToText(text)}\r\n`;
+const isParagraph = (token: Token): token is Tokens.Paragraph => token.type === 'paragraph';
+const isImage = (token: Token): token is Tokens.Image => token.type === 'image';
 
-  render.heading = (text) => `${text}${SPACING_CHARACTER}`;
-  render.strong = (text) => text;
-  render.em = (text) => text;
-  render.del = (text) => text;
-
-  render.hr = () => '';
-  render.blockquote = (text) => text;
-
-  render.list = (text) => text;
-  render.listitem = (text) => text;
-  render.checkbox = () => '';
-
-  render.table = () => '';
-  render.tablerow = () => '';
-  render.tablecell = () => '';
-  render.image = () => '';
-  render.link = (href, title, text) => text;
-
-  render.codespan = (text) => text;
-  render.code = () => '';
-
-  return render;
-};
-
-export const getImagePath = (text: string) => {
-  const paragraph = marked.lexer(text).find(getImageToken);
-  if (!paragraph) return undefined;
-
-  const image = getImageToken(paragraph);
-
-  return image && image.type === 'image' ? image.href : undefined;
-};
-
-const getImageToken = (token: marked.Token) => {
-  if (token.type !== 'paragraph') return false;
-
-  return token.tokens.find(({ type }) => type === 'image');
-};
+export const getImagePath = (text: string) =>
+  marked
+    .lexer(text)
+    .filter(isParagraph)
+    .flatMap(({ tokens }) => tokens)
+    .find(isImage)?.href;

@@ -14,7 +14,7 @@ const handler = async (request: NextApiRequest, response: NextApiResponse) => {
     const code = generateRandom(111111, 999999);
 
     const mailOptions = {
-      from: 'Shamp',
+      from: { name: 'Shamp', address: process.env.SMTP_USER ?? '' },
       to: email,
       subject: '[shamp-blog] 인증 이메일 입니다.',
       html: `

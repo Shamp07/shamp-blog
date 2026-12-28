@@ -14,7 +14,7 @@
     "react/immutability": "warn",
     "nextjs/no-page-custom-font": "off",
     "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
-    "eslint/no-console": "warn",
+    "eslint/no-console": ["warn", { "allow": ["error"] }],
     "eslint/no-unused-vars": ["error", { "ignoreRestSiblings": true }],
     "eslint/prefer-const": "error",
     "eslint/prefer-template": "error"

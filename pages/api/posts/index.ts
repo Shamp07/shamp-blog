@@ -1,12 +1,11 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { marked } from 'marked';
 import { v4 as uuidv4 } from 'uuid';
 
 import * as database from '@database';
 import authMiddleware from '@middleware/auth';
 import cors from '@middleware/cors';
 import * as T from '@types';
-import { renderPlain, getImagePath } from '@utilities/marked';
+import { renderSummary, getImagePath } from '@utilities/marked';
 import titleURLParser from '@utilities/parser';
 import { POST_TABLE } from '@constants/database';
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
@@ -34,7 +33,7 @@ const addPost = async (request: NextApiRequest, response: NextApiResponse) => {
   const slug = titleURLParser(title);
   const thumbnail = getImagePath(content);
   const postStatus = isDraft ? T.POST_STATUS.DRAFT : T.POST_STATUS.PUBLISHED;
-  const summary = marked(content, { renderer: renderPlain() }).substring(0, 500);
+  const summary = renderSummary(content);
   const publishedAt = isDraft ? undefined : now;
   const updatedAt = now;
 
@@ -103,7 +102,7 @@ const updatePost = async (request: NextApiRequest, response: NextApiResponse) =>
     ':title': title,
     ':slug': slug,
     ':content': content,
-    ':summary': marked(content, { renderer: renderPlain() }).substring(0, 500),
+    ':summary': renderSummary(content),
     ':postStatus': isDraft ? 'DRAFT' : 'PUBLISHED',
     ':now': now,
   };
