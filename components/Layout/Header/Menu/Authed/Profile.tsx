@@ -12,6 +12,7 @@ import dsPalette from '@constants/ds-palette';
 import { Radius, Shadow } from '@constants/styles';
 import { Page } from '@utilities/route';
 import { useAuth } from '@hooks/auth';
+import { useCleanUpImages } from '@hooks/image';
 import { useSignOut } from '@hooks/user';
 import * as T from '@types';
 
@@ -38,6 +39,7 @@ const Profile = () => {
   }));
 
   const signOutMutation = useSignOut();
+  const cleanUpImagesMutation = useCleanUpImages();
 
   if (!userData) return null;
 
@@ -51,10 +53,29 @@ const Profile = () => {
     router.push(Page.DRAFTS);
   };
 
+  const onCleanUpImages = () => {
+    menu.close();
+    utilStore.openPopup({
+      type: T.PopupType.CONFIRM,
+      title: '안 쓰는 이미지를 지울까요?',
+      description:
+        '발행한 글과 임시 글에 없는 이미지를 모두 지우며, 되돌릴 수 없습니다. 작성 중인 글이 있다면 먼저 저장해 주세요. 저장하지 않은 이미지도 지워집니다.',
+      confirmText: '모두 지우기',
+      isDanger: true,
+      callback: () => cleanUpImagesMutation.mutate(),
+    });
+  };
+
   const isAdmin = userData.role === T.USER_ROLE.ADMIN;
 
   const draftPostItem = isAdmin ? (
     <ProfileMenuItem onClick={onDraftPost}>임시 글</ProfileMenuItem>
+  ) : null;
+
+  const cleanUpImagesItem = isAdmin ? (
+    <ProfileMenuItem onClick={onCleanUpImages} disabled={cleanUpImagesMutation.isPending}>
+      {cleanUpImagesMutation.isPending ? '이미지 정리 중...' : '이미지 정리하기'}
+    </ProfileMenuItem>
   ) : null;
 
   return (
@@ -78,6 +99,7 @@ const Profile = () => {
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
       >
         {draftPostItem}
+        {cleanUpImagesItem}
         <ProfileMenuItem onClick={onSignOut}>로그아웃</ProfileMenuItem>
       </ProfileMenu>
     </>

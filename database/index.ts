@@ -7,6 +7,8 @@ import {
   PutCommandInput,
   QueryCommand,
   QueryCommandInput,
+  ScanCommand,
+  ScanCommandInput,
   TransactWriteCommand,
   TransactWriteCommandInput,
   UpdateCommand,
@@ -25,6 +27,11 @@ export const isConditionFailed = (error: unknown) =>
 
 export async function query<T>(input: QueryCommandInput) {
   const { Items = [], LastEvaluatedKey } = await docClient.send(new QueryCommand(input));
+  return { items: Items as T[], lastKey: LastEvaluatedKey };
+}
+
+export async function scan<T>(input: ScanCommandInput) {
+  const { Items = [], LastEvaluatedKey } = await docClient.send(new ScanCommand(input));
   return { items: Items as T[], lastKey: LastEvaluatedKey };
 }
 

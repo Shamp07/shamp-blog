@@ -86,3 +86,25 @@ export const getPostNeighbors = async (publishedAt: string): Promise<T.PostNeigh
 
   return { previous, next };
 };
+
+// 삭제되지 않은 모든 글의 본문. 인덱스에는 발행일이나 수정일이 없는 글이 빠지므로 테이블을 직접 읽는다.
+export const getLivePostContents = async (): Promise<string[]> => {
+  const contents: string[] = [];
+  let startKey: Record<string, unknown> | undefined;
+
+  do {
+    const { items, lastKey } = await database.scan<Pick<T.Post, 'content' | 'postStatus'>>({
+      TableName: POST_TABLE,
+      ProjectionExpression: 'content, postStatus',
+      ConsistentRead: true,
+      ExclusiveStartKey: startKey,
+    });
+
+    for (const { content, postStatus } of items) {
+      if (postStatus !== T.POST_STATUS.DELETED && content) contents.push(content);
+    }
+    startKey = lastKey;
+  } while (startKey);
+
+  return contents;
+};

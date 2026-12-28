@@ -28,7 +28,7 @@ const getUploadErrorMessage = (error: unknown) => {
 };
 
 const Editor = ({ content, onChange, onError }: Props) => {
-  // 서버가 업로드 시각을 파일 이름으로 쓰기 때문에, 이름이 겹치지 않게 한 장씩 차례로 올린다.
+  // 고른 순서대로 본문에 들어가도록 한 장씩 차례로 올린다.
   const onUploadImg: UploadImgEvent = async (files, callback) => {
     onError('');
     try {

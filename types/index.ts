@@ -166,9 +166,15 @@ export enum Device {
 
 export enum PopupType {
   CONFIRM,
+  ALERT,
 }
 
 export interface ImageUpload {
   uploadUrl: string;
   imageUrl: string;
+}
+
+export interface ImageCleanup {
+  deletedCount: number;
+  failedCount: number;
 }

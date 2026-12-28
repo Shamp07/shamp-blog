@@ -9,7 +9,7 @@ interface Popup {
   description: string;
   confirmText?: string;
   isDanger?: boolean;
-  callback: (() => void) | null;
+  callback?: (() => void) | null;
 }
 
 export interface UtilStore {
