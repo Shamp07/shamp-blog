@@ -35,7 +35,7 @@ export type UserRole = (typeof USER_ROLE)[keyof typeof USER_ROLE];
 
 export interface UserItem extends User {
   userId?: User['id'];
-  salt: string;
+  salt?: string;
   email: string;
   password: string;
   userStatus: 'UNVERIFIED' | 'ACTIVE' | 'DELETED';

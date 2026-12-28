@@ -1,11 +1,11 @@
 import { NextApiResponse } from 'next';
-import crypto from 'crypto';
 import { v4 as uuidv4 } from 'uuid';
 
 import cors from '@middleware/cors';
 import * as database from '@database';
 import * as T from '@types';
 import { USER_TABLE, USER_TABLE_EMAIL_PREFIX } from '@constants/database';
+import { hashPassword } from '@utilities/password';
 
 const handler = async (request: T.NextApiRequestToken, response: NextApiResponse) => {
   await cors(request, response);
@@ -19,11 +19,6 @@ const addUser = async (
   response: NextApiResponse<T.SignUpErrorResponse>,
 ) => {
   const { email, name, password } = request.body;
-  const salt = String(Math.round(new Date().valueOf() * Math.random()));
-  const hashPassword = crypto
-    .createHash('sha512')
-    .update(password + salt)
-    .digest('hex');
 
   const existingEmail = await database.get<Pick<T.UserItem, 'userId'>>({
     TableName: USER_TABLE,
@@ -45,15 +40,14 @@ const addUser = async (
     await database.update({
       TableName: USER_TABLE,
       Key: { id: existingEmail.userId },
-      UpdateExpression: 'SET #password = :password, salt = :salt, #name = :name',
+      UpdateExpression: 'SET #password = :password, #name = :name REMOVE salt',
       ConditionExpression: 'userStatus = :unverified',
       ExpressionAttributeNames: {
         '#password': 'password',
         '#name': 'name',
       },
       ExpressionAttributeValues: {
-        ':password': hashPassword,
-        ':salt': salt,
+        ':password': await hashPassword(password),
         ':name': name,
         ':unverified': T.USER_STATUS.UNVERIFIED,
       },
@@ -67,9 +61,8 @@ const addUser = async (
   const user: T.UserItem = {
     id,
     email,
-    salt,
     name,
-    password: hashPassword,
+    password: await hashPassword(password),
     role: T.USER_ROLE.USER,
     userStatus: T.USER_STATUS.UNVERIFIED,
     createdAt: new Date().toISOString(),
