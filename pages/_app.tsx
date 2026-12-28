@@ -1,6 +1,6 @@
 import React from 'react';
 import Head from 'next/head';
-import { QueryClient, QueryClientProvider } from 'react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { config } from '@fortawesome/fontawesome-svg-core';
 import { AppProps } from 'next/app';
 import '@fortawesome/fontawesome-svg-core/styles.css';

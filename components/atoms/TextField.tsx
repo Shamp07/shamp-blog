@@ -26,7 +26,7 @@ const TextField = ({
   error,
   description,
   onKeyPress,
-  borderless,
+  borderless = false,
   customStyles,
   maxLength,
 }: Props) => (
@@ -48,14 +48,6 @@ const TextField = ({
     {description && <Description>{description}</Description>}
   </Root>
 );
-
-TextField.defaultProps = {
-  maxLength: undefined,
-  description: undefined,
-  onKeyPress: undefined,
-  borderless: false,
-  customStyles: undefined,
-};
 
 interface RootProps {
   borderless?: boolean;

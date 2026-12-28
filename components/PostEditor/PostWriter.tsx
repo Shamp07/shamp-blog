@@ -1,7 +1,7 @@
-import React, { ChangeEvent, CSSProperties, KeyboardEvent, MouseEvent, useEffect } from 'react';
+import React, { ChangeEvent, CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import { useRouter } from 'next/router';
-import { observer, useLocalObservable } from 'mobx-react-lite';
-import { useMutation, useQueryClient } from 'react-query';
+import { observer } from 'mobx-react-lite';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
 import styled from '@emotion/styled';
 
@@ -44,45 +44,34 @@ const PostWriter = ({
   const { utilStore } = stores();
   const queryClient = useQueryClient();
 
-  const state = useLocalObservable(() => ({
-    isDraft: false,
-    setDraft(value: boolean) {
-      this.isDraft = value;
-    },
-  }));
-
   const { data: postData } = usePostForEdit();
   const isEdit = router.query.id && typeof router.query.id === 'string';
   const wasDraft = postData?.postStatus === T.POST_STATUS.DRAFT;
 
-  const mutation = useMutation<void, AxiosError, WriteMutationVariables>((data) =>
-    axios.post('/api/posts', data),
-  );
-  const putMutation = useMutation<void, AxiosError, WriteMutationVariables>(async (data) => {
-    await axios.put('/api/posts', data);
-
-    queryClient.invalidateQueries({ queryKey: ['posts', data.id] });
-  });
-  const deleteMutation = useMutation<void, AxiosError, T.Post['id']>((id) =>
-    axios.delete('/api/posts', { params: { id } }),
-  );
-
-  useEffect(() => {
-    if (mutation.isSuccess || putMutation.isSuccess || deleteMutation.isSuccess) {
-      if (state.isDraft) moveToDrafts();
-      else moveToHome();
-    }
-  }, [mutation.isSuccess, putMutation.isSuccess, deleteMutation.isSuccess, state.isDraft]);
-
   const moveToHome = () => router.push(Page.HOME);
   const moveToDrafts = () => router.push(Page.DRAFTS);
+
+  const mutation = useMutation<void, AxiosError, WriteMutationVariables>({
+    mutationFn: (data) => axios.post('/api/posts', data),
+    onSuccess: (_, { isDraft }) => (isDraft ? moveToDrafts() : moveToHome()),
+  });
+  const putMutation = useMutation<void, AxiosError, WriteMutationVariables>({
+    mutationFn: (data) => axios.put('/api/posts', data),
+    onSuccess: (_, { id, isDraft }) => {
+      queryClient.invalidateQueries({ queryKey: ['posts', id] });
+
+      return isDraft ? moveToDrafts() : moveToHome();
+    },
+  });
+  const deleteMutation = useMutation<void, AxiosError, T.Post['id']>({
+    mutationFn: (id) => axios.delete('/api/posts', { params: { id } }),
+    onSuccess: moveToDrafts,
+  });
 
   const addPost = (isDraft: boolean) => {
     if (!title.trim() || !tags.length || !content?.trim()) {
       return;
     }
-
-    state.setDraft(isDraft);
 
     const data = {
       title,
@@ -105,8 +94,6 @@ const PostWriter = ({
   const onDeleteDraftPost = () => {
     const { id } = router.query;
     if (typeof id !== 'string') return;
-
-    state.setDraft(true);
 
     utilStore.openPopup({
       type: T.PopupType.CONFIRM,

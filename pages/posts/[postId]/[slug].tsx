@@ -6,7 +6,7 @@ import Article from '@components/Article';
 import * as T from '@types';
 
 interface Props {
-  post: T.Post | undefined;
+  post?: T.Post;
 }
 
 const Post = ({ post }: Props) => <Article post={post} />;
@@ -25,10 +25,10 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
       ReturnValues: 'ALL_NEW',
     });
 
-    return { props: { post } };
+    return { props: post ? { post } : {} };
   } catch (error) {
     if (error instanceof ConditionalCheckFailedException) {
-      return { props: { post: undefined } };
+      return { props: {} };
     }
     throw error;
   }

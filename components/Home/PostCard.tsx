@@ -26,15 +26,13 @@ const PostCard = ({ post, isDraft }: Props) => {
 
   return (
     <Root>
-      <Link href={path} passHref>
-        <Section>
-          {thumbnailImage}
-          <Inner>
-            <Title>{title}</Title>
-            <Content>{summary}</Content>
-          </Inner>
-        </Section>
-      </Link>
+      <Section href={path}>
+        {thumbnailImage}
+        <Inner>
+          <Title>{title}</Title>
+          <Content>{summary}</Content>
+        </Inner>
+      </Section>
       <Footer>
         <div>{formatRelative(updatedAt || publishedAt)}</div>
       </Footer>
@@ -121,7 +119,7 @@ const Content = styled.p({
   webkitBoxOrient: 'vertical',
 });
 
-const Section = styled.a({
+const Section = styled(Link)({
   display: 'flex',
   color: dsPalette.typePrimary.toString(),
   textDecoration: 'none',

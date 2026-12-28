@@ -1,6 +1,6 @@
 import React, { ChangeEvent, CSSProperties, useEffect } from 'react';
 import { observer, useLocalObservable } from 'mobx-react-lite';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
 
 import TextField from '@atoms/TextField';
@@ -32,32 +32,30 @@ const EmailVerify = ({ email, next }: Props) => {
     },
   }));
 
-  const sendMutation = useMutation(() => axios.post('/api/users/email-verifications', { email }));
-  const verifyMutation = useMutation<void, AxiosError<T.VerifiactionErrorResponse>>(async () => {
-    const { data } = await axios.post('/api/users/email-verifications/confirm', {
-      email,
-      code: Number(form.values.code),
-    });
-    return data;
+  const { mutate: sendCode, isPending: isSending } = useMutation({
+    mutationFn: (address: string) =>
+      axios.post('/api/users/email-verifications', { email: address }),
+  });
+  const verifyMutation = useMutation<void, AxiosError<T.VerifiactionErrorResponse>>({
+    mutationFn: async () => {
+      const { data } = await axios.post('/api/users/email-verifications/confirm', {
+        email,
+        code: Number(form.values.code),
+      });
+      return data;
+    },
+    onSuccess: next,
+    onError: (error) => {
+      if (error.response?.data.code !== 'VERIFICATION_CODE_MISMATCH') return;
+
+      form.setErrorMessage('인증번호가 일치하지 않습니다. 다시 확인해 주세요.');
+      form.setError(true);
+    },
   });
 
   useEffect(() => {
-    sendMutation.mutate();
-  }, []);
-
-  useEffect(() => {
-    if (
-      verifyMutation.isError &&
-      verifyMutation.error.response?.data.code === 'VERIFICATION_CODE_MISMATCH'
-    ) {
-      form.setErrorMessage('인증번호가 일치하지 않습니다. 다시 확인해 주세요.');
-      form.setError(true);
-    }
-
-    if (verifyMutation.isSuccess) {
-      next();
-    }
-  }, [verifyMutation.isSuccess, verifyMutation.isError, verifyMutation.error]);
+    sendCode(email);
+  }, [sendCode, email]);
 
   const onVerify = () => {
     verifyMutation.mutate();
@@ -65,7 +63,7 @@ const EmailVerify = ({ email, next }: Props) => {
 
   const isAvailable = form.values.code.length === 6;
 
-  if (sendMutation.isLoading) {
+  if (isSending) {
     return (
       <ProgressWrapper>
         <CircularProgress aria-label="Loading…" />

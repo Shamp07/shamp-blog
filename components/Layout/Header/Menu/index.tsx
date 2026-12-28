@@ -7,9 +7,9 @@ import Authed from './Authed';
 import Unauthed from './Unauthed';
 
 const Menu = () => {
-  const { isLoading, data } = useAuth();
+  const { isPending, data } = useAuth();
 
-  if (isLoading) return null;
+  if (isPending) return null;
 
   const userMenu = data ? <Authed /> : <Unauthed />;
 

@@ -59,16 +59,17 @@ const PostEditor = () => {
     },
     onLoadEditPost(post) {
       const { title, content, tags } = post;
-      form.inputs = {
+      this.inputs = {
         title,
         content,
         tag: '',
       };
-      form.tags = tags;
+      this.tags = tags;
     },
   }));
 
   const { data, isSuccess } = usePostForEdit();
+  const isNew = !router.query.id;
 
   useEffect(() => {
     if (isSuccess && data) {
@@ -80,12 +81,12 @@ const PostEditor = () => {
         content,
         tags,
       });
-    } else if (!router.query.id) {
+    } else if (isNew) {
       form.onChangeContent('');
     }
-  }, [isSuccess, data]);
+  }, [form, isNew, isSuccess, data]);
 
-  if (router.query.id && !isSuccess) return null;
+  if (!isNew && !isSuccess) return null;
 
   return (
     <Root>

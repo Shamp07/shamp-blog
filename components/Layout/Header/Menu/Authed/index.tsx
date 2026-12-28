@@ -14,11 +14,7 @@ const Authed = () => {
 
   const isAdmin = data?.role === T.USER_ROLE.ADMIN;
 
-  const writeButton = isAdmin ? (
-    <Link href={Page.WRITE} passHref>
-      <Write>글 작성</Write>
-    </Link>
-  ) : null;
+  const writeButton = isAdmin ? <Write href={Page.WRITE}>글 작성</Write> : null;
 
   return (
     <Root>
@@ -33,7 +29,7 @@ const Root = styled.div({
   alignItems: 'center',
 });
 
-const Write = styled.a({
+const Write = styled(Link)({
   display: 'flex',
   alignItems: 'center',
   fontSize: '1rem',

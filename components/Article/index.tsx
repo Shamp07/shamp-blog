@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { observer } from 'mobx-react-lite';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import styled from '@emotion/styled';
 import axios from 'axios';
 
@@ -30,11 +30,10 @@ const Article = ({ post }: Props) => {
 
   const { data: userData } = useAuth();
 
-  const mutation = useMutation((id: string) => axios.delete('/api/posts', { params: { id } }));
-
-  useEffect(() => {
-    if (mutation.isSuccess) router.push(Page.HOME);
-  }, [mutation.isSuccess]);
+  const mutation = useMutation({
+    mutationFn: (id: string) => axios.delete('/api/posts', { params: { id } }),
+    onSuccess: () => router.push(Page.HOME),
+  });
 
   if (!post) return <NotExist />;
 
@@ -62,9 +61,9 @@ const Article = ({ post }: Props) => {
   ) : null;
 
   const tagList = tags.map((tag) => (
-    <Link href={Page.HOME} passHref key={tag}>
-      <Tag>{tag}</Tag>
-    </Link>
+    <Tag href={Page.HOME} key={tag}>
+      {tag}
+    </Tag>
   ));
 
   const description = summary.replace(/\n/g, ' ').trim().substring(0, 150);
@@ -73,10 +72,7 @@ const Article = ({ post }: Props) => {
   return (
     <Root>
       <Head>
-        <title>
-          {title}
-          {ARTICLE_TITLE_SUFFIX}
-        </title>
+        <title>{`${title}${ARTICLE_TITLE_SUFFIX}`}</title>
         <meta property="title" content={title} key="title" />
         <meta property="og:title" content={title} key="og-title" />
         <meta property="twitter:title" content={title} />
@@ -107,10 +103,6 @@ const Article = ({ post }: Props) => {
       </Container>
     </Root>
   );
-};
-
-Article.defaultProps = {
-  post: undefined,
 };
 
 const Root = styled.div({
@@ -194,7 +186,7 @@ const TagWrapper = styled.div({
   minHeight: '.875rem',
 });
 
-const Tag = styled.a({
+const Tag = styled(Link)({
   marginBottom: '.875rem',
   background: dsPalette.tag.background.toString(),
   paddingLeft: '1rem',

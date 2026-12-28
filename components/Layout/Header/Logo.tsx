@@ -8,12 +8,10 @@ import { Page } from '@utilities/route';
 
 const Logo = () => (
   <Root>
-    <Link href={Page.HOME} passHref>
-      <Wrapper>
-        <LogoSVG />
-        <LogoTitleSVG />
-      </Wrapper>
-    </Link>
+    <Wrapper href={Page.HOME}>
+      <LogoSVG />
+      <LogoTitleSVG />
+    </Wrapper>
   </Root>
 );
 
@@ -23,7 +21,7 @@ const Root = styled.div({
   cursor: 'pointer',
 });
 
-const Wrapper = styled.a({
+const Wrapper = styled(Link)({
   display: 'flex',
   alignItems: 'center',
   textDecorationLine: 'none',

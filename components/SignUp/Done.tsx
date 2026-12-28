@@ -15,13 +15,11 @@ const Done = () => (
       <br />
       아래의 버튼을 눌러 로그인 해보세요!
     </Description>
-    <Link href={Page.SIGN_IN} passHref>
-      <SignInLink>
-        <Button customStyles={signInButtonStyles} variant="contained">
-          로그인하러 가기
-        </Button>
-      </SignInLink>
-    </Link>
+    <SignInLink href={Page.SIGN_IN}>
+      <Button customStyles={signInButtonStyles} variant="contained">
+        로그인하러 가기
+      </Button>
+    </SignInLink>
   </div>
 );
 
@@ -36,7 +34,7 @@ const Description = styled.div({
   textAlign: 'center',
 });
 
-const SignInLink = styled.a({
+const SignInLink = styled(Link)({
   display: 'block',
   color: dsPalette.typeWhite.toString(),
   textDecorationLine: 'none',

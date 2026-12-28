@@ -26,11 +26,6 @@ const Root = styled.div<{ customStyles?: CSSProperties }>(({ customStyles }) => 
   },
 }));
 
-Button.defaultProps = {
-  onClick: undefined,
-  customStyles: undefined,
-};
-
 const commonButtonStyle = {
   boxShadow: 'none',
   fontFamily: 'inherit',

@@ -1,7 +1,7 @@
-import React, { ChangeEvent, KeyboardEvent, useEffect } from 'react';
+import React, { ChangeEvent, KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { observer, useLocalObservable } from 'mobx-react-lite';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import styled from '@emotion/styled';
 import { useRouter } from 'next/router';
 import axios from 'axios';
@@ -33,14 +33,22 @@ const SignIn = () => {
     onChangeAutoSignIn() {
       this.autoSignIn = !this.autoSignIn;
     },
+    onError() {
+      this.isError = true;
+    },
   }));
 
-  const mutation = useMutation<void, Error, { email: string; password: string }>(
-    async (signInForm) => {
+  const mutation = useMutation<void, Error, { email: string; password: string }>({
+    mutationFn: async (signInForm) => {
       const { data } = await axios.post('/api/users/sign-in', signInForm);
       return data;
     },
-  );
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
+      router.push(Page.HOME);
+    },
+    onError: form.onError,
+  });
 
   const isAvailable = form.values.email.trim() && form.values.password.trim();
 
@@ -51,17 +59,6 @@ const SignIn = () => {
   const onEnter = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') onSignIn();
   };
-
-  useEffect(() => {
-    if (mutation.isSuccess) {
-      queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
-      router.push(Page.HOME);
-    }
-  }, [mutation.isSuccess]);
-
-  useEffect(() => {
-    if (mutation.isError) form.isError = true;
-  }, [mutation.isError]);
 
   const errorMessage = form.isError ? (
     <ErrorDescription>
@@ -97,15 +94,13 @@ const SignIn = () => {
         {errorMessage}
         <SignInButton
           variant="contained"
-          loading={mutation.isLoading}
+          loading={mutation.isPending}
           disabled={!isAvailable}
           onClick={onSignIn}
         >
           로그인
         </SignInButton>
-        <Link href={Page.SIGN_UP} passHref>
-          <SignUp>회원가입</SignUp>
-        </Link>
+        <SignUp href={Page.SIGN_UP}>회원가입</SignUp>
       </Inner>
     </Root>
   );
@@ -153,7 +148,7 @@ const SignInButton = styled(LoadingButton)({
   },
 });
 
-const SignLink = styled.a({
+const SignLink = styled(Link)({
   textDecorationLine: 'none',
   color: dsPalette.typeSecond.toString(),
   fontSize: '.875rem',

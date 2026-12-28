@@ -1,7 +1,7 @@
-import React, { ChangeEvent, useEffect, CSSProperties } from 'react';
+import React, { ChangeEvent, CSSProperties } from 'react';
 import { observer, useLocalObservable } from 'mobx-react-lite';
 import styled from '@emotion/styled';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
 
 import dsPalette from '@constants/ds-palette';
@@ -89,9 +89,18 @@ const Form = ({ setEmail, next }: Props) => {
     },
   }));
 
-  const mutation = useMutation<void, AxiosError<T.SignUpErrorResponse>, void>(async () => {
-    const { data } = await axios.post('/api/users', form.values);
-    return data;
+  const mutation = useMutation<void, AxiosError<T.SignUpErrorResponse>, void>({
+    mutationFn: async () => {
+      const { data } = await axios.post('/api/users', form.values);
+      return data;
+    },
+    onSuccess: () => {
+      setEmail(form.values.email);
+      next();
+    },
+    onError: (error) => {
+      if (error.response?.data.code === 'EMAIL_DUPLICATED') form.setEmailDuplicateError();
+    },
   });
 
   const onSignUp = () => {
@@ -99,17 +108,6 @@ const Form = ({ setEmail, next }: Props) => {
 
     mutation.mutate();
   };
-
-  useEffect(() => {
-    if (mutation.isError && mutation.error.response?.data.code === 'EMAIL_DUPLICATED') {
-      form.setEmailDuplicateError();
-    }
-
-    if (mutation.isSuccess) {
-      setEmail(form.values.email);
-      next();
-    }
-  }, [mutation.isSuccess, mutation.isError, mutation.error]);
 
   const isAvailable = Object.values(form.values).every((str) => str.trim());
 

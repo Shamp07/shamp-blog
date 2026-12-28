@@ -5,13 +5,9 @@ import Link from 'next/link';
 import dsPalette from '@constants/ds-palette';
 import { Page } from '@utilities/route';
 
-const Unauthed = () => (
-  <Link href={Page.SIGN_IN} passHref>
-    <Root>로그인</Root>
-  </Link>
-);
+const Unauthed = () => <Root href={Page.SIGN_IN}>로그인</Root>;
 
-const Root = styled.a({
+const Root = styled(Link)({
   display: 'flex',
   alignItems: 'center',
   fontSize: '1rem',

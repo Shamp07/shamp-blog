@@ -1,4 +1,4 @@
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { useRouter } from 'next/router';
 
@@ -8,16 +8,14 @@ export const usePostForEdit = () => {
   const { query } = useRouter();
   const id = typeof query.id === 'string' ? query.id : undefined;
 
-  return useQuery(
-    ['posts', id],
-    async () => {
+  return useQuery({
+    queryKey: ['posts', id],
+    queryFn: async () => {
       const { data } = await axios.get<T.EditPost>('/api/posts', { params: { id } });
       return data;
     },
-    {
-      refetchOnWindowFocus: false,
-      staleTime: Infinity,
-      enabled: !!id,
-    },
-  );
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+    enabled: !!id,
+  });
 };

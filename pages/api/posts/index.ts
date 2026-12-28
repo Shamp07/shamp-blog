@@ -2,7 +2,7 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { marked } from 'marked';
 import { v4 as uuidv4 } from 'uuid';
 
-import * as database from 'database';
+import * as database from '@database';
 import authMiddleware from '@middleware/auth';
 import cors from '@middleware/cors';
 import * as T from '@types';

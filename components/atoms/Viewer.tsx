@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { isValidElement, ReactNode } from 'react';
 import styled from '@emotion/styled';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -14,23 +14,32 @@ interface Props {
   content: string | null;
 }
 
+interface CodeProps {
+  className?: string;
+  children?: ReactNode;
+}
+
 const Viewer = ({ content }: Props) => (
   <Root>
     <ReactMarkdown
       remarkPlugins={[remarkGfm, remarkBreaks]}
       components={{
-        code({ node, inline, className, children, ...props }) {
+        pre({ children }) {
+          if (!isValidElement<CodeProps>(children)) return <pre>{children}</pre>;
+
+          const { className, children: code } = children.props;
           const match = /language-(\w+)/.exec(className || '');
 
-          const highlighter = (
-            <SyntaxHighlighter language={match?.[1]} PreTag="div" {...props}>
-              {String(children).replace(/\n$/, '')}
-            </SyntaxHighlighter>
+          return (
+            <pre>
+              <SyntaxHighlighter language={match?.[1]} PreTag="div">
+                {String(code ?? '').replace(/\n$/, '')}
+              </SyntaxHighlighter>
+            </pre>
           );
-
-          const code = <code>{children}</code>;
-
-          return !inline ? highlighter : code;
+        },
+        code({ children }) {
+          return <code>{children}</code>;
         },
       }}
     >
