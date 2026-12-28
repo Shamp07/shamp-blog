@@ -37,7 +37,7 @@ const Article = ({ post }: Props) => {
 
   if (!post) return <NotExist />;
 
-  const { id, title, content, publishedAt, editedAt, tags, summary, thumbnail } = post;
+  const { id, title, content, publishedAt, tags, summary, thumbnail } = post;
 
   const onEdit = () => {
     router.push(`${Page.WRITE}/${id}`);
@@ -76,7 +76,7 @@ const Article = ({ post }: Props) => {
         <meta property="title" content={title} key="title" />
         <meta property="og:title" content={title} key="og-title" />
         <meta property="twitter:title" content={title} />
-        <meta property="description" content={description} key="description" />
+        <meta name="description" content={description} key="description" />
         <meta property="og:description" content={description} key="og-description" />
         <meta property="twitter:description" content={description} />
         <meta property="og:url" content={`${process.env.NEXT_PUBLIC_SITE_URL}${path}`} />
@@ -92,7 +92,7 @@ const Article = ({ post }: Props) => {
         <HeadWrapper>
           <Title>{title}</Title>
           <DetailWrapper>
-            <span>{formatRelative(editedAt || publishedAt)}</span>
+            <span>{formatRelative(publishedAt)}</span>
             {options}
           </DetailWrapper>
           <TagWrapper>{tagList}</TagWrapper>

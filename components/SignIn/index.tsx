@@ -4,7 +4,7 @@ import { observer, useLocalObservable } from 'mobx-react-lite';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import styled from '@emotion/styled';
 import { useRouter } from 'next/router';
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 
 import dsPalette from '@constants/ds-palette';
 import { LoadingButton } from '@atoms/Button';
@@ -12,6 +12,15 @@ import TextField from '@atoms/TextField';
 import { MediaQuery } from '@constants/styles';
 import * as T from '@types';
 import { Page } from '@utilities/route';
+
+const DEFAULT_ERROR_MESSAGE = '로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+
+const ERROR_MESSAGES: Partial<Record<T.SignInErrorResponse['code'], string>> = {
+  INVALID_CREDENTIALS: '이메일이 존재하지 않거나 비밀번호가 일치하지 않습니다. 다시 시도해주세요.',
+  EMAIL_NOT_VERIFIED:
+    '이메일 인증이 끝나지 않은 계정입니다. 같은 이메일로 다시 가입해 인증을 완료해 주세요.',
+  ACCOUNT_DELETED: '탈퇴한 계정입니다.',
+};
 
 const SignIn = () => {
   const router = useRouter();
@@ -23,7 +32,7 @@ const SignIn = () => {
       password: '',
     },
     autoSignIn: false,
-    isError: false,
+    errorMessage: '',
     onChange(event: ChangeEvent<HTMLInputElement>) {
       this.values = {
         ...this.values,
@@ -33,12 +42,16 @@ const SignIn = () => {
     onChangeAutoSignIn() {
       this.autoSignIn = !this.autoSignIn;
     },
-    onError() {
-      this.isError = true;
+    setErrorMessage(message: string) {
+      this.errorMessage = message;
     },
   }));
 
-  const mutation = useMutation<void, Error, { email: string; password: string }>({
+  const mutation = useMutation<
+    void,
+    AxiosError<T.SignInErrorResponse>,
+    { email: string; password: string }
+  >({
     mutationFn: async (signInForm) => {
       const { data } = await axios.post('/api/users/sign-in', signInForm);
       return data;
@@ -47,7 +60,10 @@ const SignIn = () => {
       queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
       router.push(Page.HOME);
     },
-    onError: form.onError,
+    onError: (error) => {
+      const code = error.response?.data?.code;
+      form.setErrorMessage((code && ERROR_MESSAGES[code]) ?? DEFAULT_ERROR_MESSAGE);
+    },
   });
 
   const isAvailable = form.values.email.trim() && form.values.password.trim();
@@ -60,10 +76,8 @@ const SignIn = () => {
     if (event.key === 'Enter') onSignIn();
   };
 
-  const errorMessage = form.isError ? (
-    <ErrorDescription>
-      이메일이 존재하지 않거나 비밀번호가 일치하지 않습니다. 다시 시도해주세요.
-    </ErrorDescription>
+  const errorMessage = form.errorMessage ? (
+    <ErrorDescription>{form.errorMessage}</ErrorDescription>
   ) : null;
 
   return (
@@ -77,7 +91,7 @@ const SignIn = () => {
             name="email"
             onChange={form.onChange}
             value={form.values.email}
-            error={form.isError}
+            error={Boolean(form.errorMessage)}
             onKeyPress={onEnter}
           />
           <TextField
@@ -87,7 +101,7 @@ const SignIn = () => {
             name="password"
             onChange={form.onChange}
             value={form.values.password}
-            error={form.isError}
+            error={Boolean(form.errorMessage)}
             onKeyPress={onEnter}
           />
         </Wrapper>

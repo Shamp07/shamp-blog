@@ -21,6 +21,8 @@ const handler = async (request: T.NextApiRequestToken, response: NextApiResponse
     await updatePost(request, response);
   } else if (request.method === T.RequestMethod.DELETE) {
     await deletePost(request, response);
+  } else {
+    response.status(405).end();
   }
 };
 
@@ -143,16 +145,22 @@ const updatePost = async (request: NextApiRequest, response: NextApiResponse) =>
 const deletePost = async (request: NextApiRequest, response: NextApiResponse) => {
   const { id } = request.query;
 
-  await database.update({
-    TableName: POST_TABLE,
-    Key: { id },
-    UpdateExpression: 'SET postStatus = :deleted',
-    ExpressionAttributeValues: {
-      ':deleted': T.POST_STATUS.DELETED,
-    },
-  });
+  try {
+    await database.update({
+      TableName: POST_TABLE,
+      Key: { id },
+      UpdateExpression: 'SET postStatus = :deleted',
+      ConditionExpression: 'attribute_exists(id)',
+      ExpressionAttributeValues: {
+        ':deleted': T.POST_STATUS.DELETED,
+      },
+    });
+  } catch (error) {
+    if (database.isConditionFailed(error)) return response.status(404).end();
+    throw error;
+  }
 
-  response.status(204).end();
+  return response.status(204).end();
 };
 
 export default authMiddleware(handler, T.USER_ROLE.ADMIN);

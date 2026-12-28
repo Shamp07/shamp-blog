@@ -34,7 +34,7 @@ const PostCard = ({ post, isDraft }: Props) => {
         </Inner>
       </Section>
       <Footer>
-        <div>{formatRelative(updatedAt || publishedAt)}</div>
+        <div>{formatRelative(isDraft ? updatedAt : publishedAt)}</div>
       </Footer>
     </Root>
   );
@@ -115,8 +115,8 @@ const Content = styled.p({
   textOverflow: 'ellipsis',
   display: '-webkit-box',
   lineHeight: 1.5,
-  webkitLineClamp: '4',
-  webkitBoxOrient: 'vertical',
+  WebkitLineClamp: '4',
+  WebkitBoxOrient: 'vertical',
 });
 
 const Section = styled(Link)({

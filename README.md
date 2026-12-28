@@ -36,8 +36,6 @@
   <p align="center">
     글을 작성하고 공유할 수 있는 나만의 블로그
     <br />
-    <b style="color: red;">⚠️ 현재는 운영되지 않고 있으며 DB 마이그레이션이 진행 중 입니다! ⚠️</b>
-    <br />
     <a href="https://shamp.kr" style="pointer-events: none; cursor: default">
       <strong style="color: gray">보러 가기 »</strong>
     </a>
@@ -126,12 +124,7 @@
 해당 프로젝트는 아래 버전과 같은 환경에서 개발되었습니다. 동일한 환경에서 실행하는 것을 권장합니다. 
 * Node (https://github.com/nvm-sh/nvm#installing-and-updating)
   ```sh
-  nvm install 16.13.2
-  ```
-
-* NPM
-  ```sh
-  npm install npm@6.14.16
+  nvm install
   ```
 
 ### 설치
@@ -144,7 +137,7 @@
 2. NPM 패키지들을 설치합니다.
 
    ```sh
-   npm install
+   npm ci
    ```
 3. 아래와 같은 환경파일을 경로에 맞게 설정합니다. (준비 중)
    

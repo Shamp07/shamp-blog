@@ -12,8 +12,10 @@ import { createSignUpToken } from '@utilities/verification';
 const handler = async (request: T.NextApiRequestToken, response: NextApiResponse) => {
   await cors(request, response);
   if (request.method === T.RequestMethod.POST) {
-    await addUser(request, response);
+    return addUser(request, response);
   }
+
+  return response.status(405).end();
 };
 
 const addUser = async (

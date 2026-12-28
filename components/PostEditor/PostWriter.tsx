@@ -1,4 +1,4 @@
-import React, { ChangeEvent, CSSProperties, KeyboardEvent, MouseEvent } from 'react';
+import React, { ChangeEvent, CSSProperties, KeyboardEvent, MouseEvent, useState } from 'react';
 import { useRouter } from 'next/router';
 import { observer } from 'mobx-react-lite';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -48,12 +48,22 @@ const PostWriter = ({
   const isEdit = router.query.id && typeof router.query.id === 'string';
   const wasDraft = postData?.postStatus === T.POST_STATUS.DRAFT;
 
+  const [errorMessage, setErrorMessage] = useState('');
+
   const moveToHome = () => router.push(Page.HOME);
   const moveToDrafts = () => router.push(Page.DRAFTS);
+
+  const onSaveError = ({ response }: AxiosError) =>
+    setErrorMessage(
+      response?.status === 401
+        ? '로그인이 만료되었습니다. 새 탭에서 로그인한 뒤 다시 저장해 주세요.'
+        : '글을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    );
 
   const mutation = useMutation<void, AxiosError, WriteMutationVariables>({
     mutationFn: (data) => axios.post('/api/posts', data),
     onSuccess: (_, { isDraft }) => (isDraft ? moveToDrafts() : moveToHome()),
+    onError: onSaveError,
   });
   const putMutation = useMutation<void, AxiosError, WriteMutationVariables>({
     mutationFn: (data) => axios.put('/api/posts', data),
@@ -62,16 +72,20 @@ const PostWriter = ({
 
       return isDraft ? moveToDrafts() : moveToHome();
     },
+    onError: onSaveError,
   });
   const deleteMutation = useMutation<void, AxiosError, T.Post['id']>({
     mutationFn: (id) => axios.delete('/api/posts', { params: { id } }),
     onSuccess: moveToDrafts,
+    onError: () => setErrorMessage('글을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.'),
   });
 
   const addPost = (isDraft: boolean) => {
     if (!title.trim() || !tags.length || !content?.trim()) {
+      setErrorMessage('제목, 태그, 본문을 모두 입력해 주세요.');
       return;
     }
+    setErrorMessage('');
 
     const data = {
       title,
@@ -102,12 +116,15 @@ const PostWriter = ({
     });
   };
 
+  const isPending = [mutation, putMutation, deleteMutation].some((item) => item.isPending);
+
   const deleteButton = isEdit ? (
     <Button
       size="small"
       variant="outlined"
       customStyles={buttonStyles}
       onClick={onDeleteDraftPost}
+      disabled={isPending}
       color="error"
     >
       삭제
@@ -145,12 +162,15 @@ const PostWriter = ({
             />
           </TagWrapper>
         </TagForm>
-        {content !== null && <Editor content={content} onChange={onChangeContent} />}
+        {content !== null && (
+          <Editor content={content} onChange={onChangeContent} onError={setErrorMessage} />
+        )}
       </WriteForm>
       <WriteFooter>
         <Button size="small" variant="outlined" customStyles={buttonStyles} onClick={moveToHome}>
           나가기
         </Button>
+        {errorMessage && <ErrorMessage role="alert">{errorMessage}</ErrorMessage>}
         <ButtonWrapper>
           {deleteButton}
           <Button
@@ -158,6 +178,7 @@ const PostWriter = ({
             variant="outlined"
             customStyles={buttonStyles}
             onClick={onAddDraftPost}
+            disabled={isPending}
           >
             임시 저장
           </Button>
@@ -167,6 +188,7 @@ const PostWriter = ({
             variant="contained"
             customStyles={buttonStyles}
             onClick={onAddPost}
+            disabled={isPending}
           >
             {isEdit && !wasDraft ? '수정' : '발행'}
           </Button>
@@ -204,6 +226,14 @@ const WriteFooter = styled.div({
   boxShadow: 'rgb(0 0 0 / 10%) 0 0 8px',
 });
 
+const ErrorMessage = styled.div({
+  flex: '1 1 0%',
+  margin: '0 1rem',
+  color: dsPalette.themeError.toString(),
+  fontSize: '.875rem',
+  wordBreak: 'keep-all',
+});
+
 const ButtonWrapper = styled.div({
   display: 'flex',
 });
@@ -229,7 +259,7 @@ const Tag = styled.div({
   paddingRight: '1rem',
   height: '2rem',
   borderRadius: '1rem',
-  display: 'inlineFlex',
+  display: 'inline-flex',
   alignItems: 'center',
   marginRight: '.875rem',
   color: dsPalette.themePrimary.toString(),

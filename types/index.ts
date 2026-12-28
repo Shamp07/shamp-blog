@@ -127,7 +127,6 @@ export interface Post {
   thumbnail: string;
   publishedAt: string;
   updatedAt: string;
-  editedAt: string;
   postStatus: PostStatus;
 }
 
@@ -141,7 +140,7 @@ export type PostStatus = (typeof POST_STATUS)[keyof typeof POST_STATUS];
 
 export type PostSummary = Pick<
   Post,
-  'id' | 'tags' | 'title' | 'slug' | 'summary' | 'thumbnail' | 'publishedAt' | 'editedAt'
+  'id' | 'tags' | 'title' | 'slug' | 'summary' | 'thumbnail' | 'publishedAt'
 >;
 
 export type EditPost = Pick<Post, 'id' | 'tags' | 'title' | 'content' | 'postStatus'>;

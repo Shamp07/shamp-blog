@@ -28,6 +28,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
     return { props: post ? { post } : {} };
   } catch (error) {
     if (error instanceof ConditionalCheckFailedException) {
+      context.res.statusCode = 404;
       return { props: {} };
     }
     throw error;

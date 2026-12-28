@@ -24,8 +24,6 @@ const handler = async (request: T.NextApiRequestToken, response: NextApiResponse
       ConsistentRead: true,
     });
 
-    if (!user) return response.status(500).json({ code: 'USER_NOT_FOUND' });
-
     if (!user || user.userStatus !== T.USER_STATUS.ACTIVE) {
       clearCookie(response);
       return response.status(401).json({ code: 'ACCOUNT_UNAVAILABLE' });

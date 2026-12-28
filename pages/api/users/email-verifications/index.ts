@@ -11,11 +11,10 @@ const handler = async (request: NextApiRequest, response: NextApiResponse) => {
   await cors(request, response);
 
   if (request.method === T.RequestMethod.POST) {
-    await sendVerification(request, response);
-    return;
+    return sendVerification(request, response);
   }
 
-  response.status(204).end();
+  return response.status(405).end();
 };
 
 const sendVerification = async (

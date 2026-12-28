@@ -26,7 +26,7 @@ const Document = () => {
   ) : null;
 
   return (
-    <Html>
+    <Html lang="ko">
       <Head>{gaScripts}</Head>
       <body>
         <Main />

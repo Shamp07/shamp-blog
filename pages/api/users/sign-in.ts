@@ -13,8 +13,10 @@ const MAX_AGE = 30000;
 const handler = async (request: NextApiRequest, response: NextApiResponse) => {
   await cors(request, response);
   if (request.method === T.RequestMethod.POST) {
-    await signIn(request, response);
+    return signIn(request, response);
   }
+
+  return response.status(405).end();
 };
 
 const signIn = async (

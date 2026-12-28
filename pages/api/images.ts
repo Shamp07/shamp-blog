@@ -21,6 +21,8 @@ const upload = multer({
   storage: multerS3({
     s3,
     bucket: process.env.S3_BUCKET ?? '',
+    // 지정하지 않으면 application/octet-stream으로 저장된다.
+    contentType: (req, file, cb) => cb(null, file.mimetype),
     key(req, file, cb) {
       cb(null, `images/${Date.now().toString()}${path.extname(file.originalname)}`);
     },

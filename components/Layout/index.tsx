@@ -53,11 +53,11 @@ const globalStyle = css({
     color: dsPalette.typePrimary.toString(),
     minWidth: '157px',
     minHeight: '100%',
-    webkitOverflowScrolling: 'touch',
+    WebkitOverflowScrolling: 'touch',
   },
 
   'a, span, div': {
-    webkitTapHighlightColor: 'transparent',
+    WebkitTapHighlightColor: 'transparent',
   },
 });
 

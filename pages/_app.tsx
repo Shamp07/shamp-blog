@@ -30,7 +30,7 @@ const MyApp = ({ Component, pageProps }: AppProps) => (
         key="description"
       />
       <meta
-        name="og:description"
+        property="og:description"
         content="저의 개발스토리와 일상을 공유하는 블로그입니다."
         key="og-description"
       />
