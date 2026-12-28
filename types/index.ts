@@ -167,3 +167,8 @@ export enum Device {
 export enum PopupType {
   CONFIRM,
 }
+
+export interface ImageUpload {
+  uploadUrl: string;
+  imageUrl: string;
+}

@@ -3,6 +3,8 @@ import dynamic from 'next/dynamic';
 import axios, { isAxiosError } from 'axios';
 import type { UploadImgEvent } from 'md-editor-rt';
 
+import * as T from '@types';
+
 const WrappedEditor = dynamic(() => import('./WrappedEditor'), { ssr: false });
 
 interface Props {
@@ -12,18 +14,16 @@ interface Props {
 }
 
 const uploadImage = async (file: File) => {
-  const formData = new FormData();
-  formData.append('image', file);
-  const { data } = await axios.post<string>('/api/images', formData);
-  return data;
+  const { name, type } = file;
+  const { data } = await axios.post<T.ImageUpload>('/api/images', { name, type });
+  await axios.put(data.uploadUrl, file, { headers: { 'Content-Type': type } });
+  return data.imageUrl;
 };
 
 const getUploadErrorMessage = (error: unknown) => {
   const status = isAxiosError(error) ? error.response?.status : undefined;
 
   if (status === 401) return '로그인이 만료되었습니다. 새 탭에서 로그인한 뒤 다시 올려 주세요.';
-  // Vercel은 4.5MB가 넘는 요청을 받지 않는다.
-  if (status === 413) return '이미지가 너무 큽니다. 4.5MB보다 작은 이미지를 올려 주세요.';
   return '이미지를 올리지 못했습니다. 잠시 후 다시 시도해 주세요.';
 };
 
