@@ -7,9 +7,13 @@ import * as T from '@types';
 
 interface Props {
   post?: T.Post;
+  neighbors?: T.PostNeighbors;
 }
 
-const Post = ({ post }: Props) => <Article post={post} />;
+const Post = ({ post, neighbors }: Props) => (
+  // 이전 글, 다음 글로 옮겨 갔을 때 앞 글의 목차 상태가 남지 않게 한다.
+  <Article key={post?.id} post={post} neighbors={neighbors} />
+);
 
 export const getServerSideProps: GetServerSideProps<Props> = async (context) => {
   const database = await import('@database');
@@ -25,7 +29,10 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
       ReturnValues: 'ALL_NEW',
     });
 
-    return { props: post ? { post } : {} };
+    if (!post) return { props: {} };
+
+    const { getPostNeighbors } = await import('@database/posts');
+    return { props: { post, neighbors: await getPostNeighbors(post.publishedAt) } };
   } catch (error) {
     if (error instanceof ConditionalCheckFailedException) {
       context.res.statusCode = 404;

@@ -53,3 +53,36 @@ export const getPostPage = async (
     nextCursor: lastKey ? encodeCursor(lastKey.id, lastKey[sortKey]) : null,
   };
 };
+
+const getNeighbor = async (
+  publishedAt: string,
+  direction: 'previous' | 'next',
+): Promise<T.PostLink | null> => {
+  const isNext = direction === 'next';
+  const { index } = LISTS[T.POST_STATUS.PUBLISHED];
+
+  const { items } = await database.query<T.Post>({
+    TableName: POST_TABLE,
+    IndexName: index,
+    KeyConditionExpression: `postStatus = :status AND publishedAt ${isNext ? '>' : '<'} :publishedAt`,
+    ExpressionAttributeValues: {
+      ':status': T.POST_STATUS.PUBLISHED,
+      ':publishedAt': publishedAt,
+    },
+    ScanIndexForward: isNext,
+    Limit: 1,
+  });
+
+  if (!items.length) return null;
+  const [{ id, title, slug }] = items;
+  return { id, title, slug };
+};
+
+export const getPostNeighbors = async (publishedAt: string): Promise<T.PostNeighbors> => {
+  const [previous, next] = await Promise.all([
+    getNeighbor(publishedAt, 'previous'),
+    getNeighbor(publishedAt, 'next'),
+  ]);
+
+  return { previous, next };
+};

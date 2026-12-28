@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkBreaks from 'remark-breaks';
+import rehypeSlug from 'rehype-slug';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 
 import dsPalette from '@constants/ds-palette';
@@ -23,6 +24,7 @@ const Viewer = ({ content }: Props) => (
   <Root>
     <ReactMarkdown
       remarkPlugins={[remarkGfm, remarkBreaks]}
+      rehypePlugins={[rehypeSlug]}
       components={{
         pre({ children }) {
           if (!isValidElement<CodeProps>(children)) return <pre>{children}</pre>;
@@ -104,6 +106,7 @@ const Root = styled.div({
   },
 
   'h1, h2, h3, h4': {
+    scrollMarginTop: '1.5rem',
     lineHeight: 1.5,
     borderBottom: 0,
     marginBottom: '1rem',

@@ -128,6 +128,7 @@ export interface Post {
   publishedAt: string;
   updatedAt: string;
   postStatus: PostStatus;
+  viewCount: number;
 }
 
 export const POST_STATUS = {
@@ -139,6 +140,13 @@ export const POST_STATUS = {
 export type PostStatus = (typeof POST_STATUS)[keyof typeof POST_STATUS];
 
 export type PostSummary = Omit<Post, 'content'>;
+
+export type PostLink = Pick<Post, 'id' | 'title' | 'slug'>;
+
+export interface PostNeighbors {
+  previous: PostLink | null;
+  next: PostLink | null;
+}
 
 export type PostListStatus = Exclude<PostStatus, 'DELETED'>;
 

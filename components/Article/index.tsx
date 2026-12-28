@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -12,20 +12,25 @@ import Button from '@atoms/Button';
 import Viewer from '@atoms/Viewer';
 import stores from '@stores';
 import * as T from '@types';
-import { MediaQuery } from '@constants/styles';
+import { MediaQuery, Radius, Shadow } from '@constants/styles';
 import { Page } from '@utilities/route';
 import { formatRelative } from '@utilities/date';
 import { useAuth } from '@hooks/auth';
 import { POST_LIST_KEY } from '@hooks/post';
+import { useToc } from '@hooks/toc';
+import { getReadingMinutes } from '@utilities/readingTime';
+import Neighbors from './Neighbors';
 import NotExist from './NotExist';
+import Toc from './Toc';
 
 const ARTICLE_TITLE_SUFFIX = ' - Shamp Blog';
 
 interface Props {
   post?: T.Post;
+  neighbors?: T.PostNeighbors;
 }
 
-const Article = ({ post }: Props) => {
+const Article = ({ post, neighbors }: Props) => {
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -41,9 +46,12 @@ const Article = ({ post }: Props) => {
     },
   });
 
+  const contentRef = useRef<HTMLDivElement>(null);
+  const toc = useToc(contentRef, post?.content ?? '');
+
   if (!post) return <NotExist />;
 
-  const { id, title, content, publishedAt, tags, summary, thumbnail } = post;
+  const { id, title, content, publishedAt, tags, summary, thumbnail, viewCount } = post;
 
   const onEdit = () => {
     router.push(`${Page.WRITE}/${id}`);
@@ -102,47 +110,78 @@ const Article = ({ post }: Props) => {
         />
       </Head>
       <Container>
-        <HeadWrapper>
+        <header>
           <Title>{title}</Title>
           <DetailWrapper>
-            <span>{formatRelative(publishedAt)}</span>
+            <Details>
+              <time dateTime={publishedAt}>{formatRelative(publishedAt)}</time>
+              <span>읽는 시간 {getReadingMinutes(content)}분</span>
+              <span>조회 {viewCount.toLocaleString('ko-KR')}</span>
+            </Details>
             {options}
           </DetailWrapper>
           <TagWrapper>{tagList}</TagWrapper>
-        </HeadWrapper>
-        <Content>
+        </header>
+        <Content ref={contentRef}>
           <Viewer content={content} />
         </Content>
       </Container>
+      {neighbors && <Neighbors {...neighbors} />}
+      <TocWrapper>
+        <Toc {...toc} />
+      </TocWrapper>
     </Root>
   );
 };
 
-const Root = styled.div({
-  background: dsPalette.themeWhite.toString(),
-  width: '100%',
-  height: '100vh',
-});
+const ARTICLE_WIDTH = 864;
+const TOC_WIDTH = 224;
+const TOC_GAP = 32;
 
-const Container = styled.article({
-  padding: '5.4rem 0',
-  width: '768px',
-  marginLeft: 'auto',
-  marginRight: 'auto',
+const Root = styled.div({
+  position: 'relative',
+  width: `${ARTICLE_WIDTH}px`,
+  margin: '3.5rem 0',
 
   [MediaQuery[T.Device.TABLET]]: {
-    paddingTop: '2rem',
+    width: 'calc(100% - 2rem)',
+    margin: '1rem 0',
   },
 
   [MediaQuery[T.Device.MOBILE]]: {
     width: '100%',
+    margin: '.5rem 0 1rem',
   },
 });
 
-const HeadWrapper = styled.div({
+const Container = styled.article({
+  boxSizing: 'border-box',
+  padding: '4rem 3rem',
+  borderRadius: Radius.LARGE,
+  background: dsPalette.themeWhite.toString(),
+  boxShadow: Shadow.CARD,
+
   [MediaQuery[T.Device.TABLET]]: {
-    paddingLeft: '1rem',
-    paddingRight: '1rem',
+    padding: '3rem 2rem',
+  },
+
+  // 좁은 화면에서는 본문 폭을 줄이지 않도록 카드 여백 없이 화면을 가득 채운다.
+  [MediaQuery[T.Device.MOBILE]]: {
+    padding: '2rem 1rem',
+    borderRadius: 0,
+  },
+});
+
+// 본문은 가운데 그대로 두고, 오른쪽 여백이 충분할 때만 목차를 보여 준다.
+const TocWrapper = styled.aside({
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  left: `calc(100% + ${TOC_GAP}px)`,
+  width: `${TOC_WIDTH}px`,
+
+  [`@media(max-width: ${ARTICLE_WIDTH + (TOC_GAP + TOC_WIDTH + 16) * 2}px)`]: {
+    display: 'none',
   },
 });
 
@@ -170,6 +209,12 @@ const DetailWrapper = styled.div({
   [MediaQuery[T.Device.MOBILE]]: {
     fontSize: '.875rem',
   },
+});
+
+const Details = styled.div({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '.25rem 1rem',
 });
 
 const OptionWrapper = styled.div({
@@ -210,11 +255,10 @@ const Tag = styled(Link)({
 });
 
 const Content = styled.div({
-  marginTop: '5rem',
+  marginTop: '4rem',
 
-  [MediaQuery[T.Device.TABLET]]: {
-    paddingLeft: '1rem',
-    paddingRight: '1rem',
+  [MediaQuery[T.Device.MOBILE]]: {
+    marginTop: '3rem',
   },
 });
 
