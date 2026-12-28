@@ -211,10 +211,34 @@ const DetailWrapper = styled.div({
   },
 });
 
+const DETAIL_GAP = '1.25rem';
+
+// 항목마다 앞에 중앙점을 두고, 줄 맨 앞에 오는 점은 왼쪽으로 밀어 잘라낸다.
+// 그래서 좁은 화면에서 줄이 바뀌어도 점으로 시작하는 줄이 생기지 않는다.
 const Details = styled.div({
   display: 'flex',
   flexWrap: 'wrap',
-  gap: '.25rem 1rem',
+  rowGap: '.25rem',
+  marginLeft: `-${DETAIL_GAP}`,
+  clipPath: `inset(0 0 0 ${DETAIL_GAP})`,
+
+  '& > *': {
+    position: 'relative',
+    paddingLeft: DETAIL_GAP,
+    whiteSpace: 'nowrap',
+
+    '&::before': {
+      content: '""',
+      position: 'absolute',
+      top: '50%',
+      left: `calc(${DETAIL_GAP} / 2)`,
+      width: '3px',
+      height: '3px',
+      borderRadius: '50%',
+      background: 'currentColor',
+      transform: 'translate(-50%, -50%)',
+    },
+  },
 });
 
 const OptionWrapper = styled.div({
