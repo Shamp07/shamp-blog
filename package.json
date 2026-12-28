@@ -10,8 +10,11 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "NODE_OPTIONS=--openssl-legacy-provider node server.js",
     "build": "NODE_OPTIONS=--openssl-legacy-provider next build",
-    "lint": "eslint .",
-    "check": "tsc --noEmit && npm run lint",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "check": "tsc --noEmit && npm run lint && npm run format:check",
     "cert": "mkdir -p certifications && mkcert -key-file certifications/dev.shamp.kr-key.pem -cert-file certifications/dev.shamp.kr.pem dev.shamp.kr"
   },
   "repository": {
@@ -25,9 +28,7 @@
   },
   "homepage": "https://github.com/Shamp07/shamp-blog#readme",
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@next/env": "^16.5.3",
-    "@stylistic/eslint-plugin": "^6.1.1",
     "@types/color": "^3.0.2",
     "@types/cors": "^2.8.9",
     "@types/jsonwebtoken": "^8.5.0",
@@ -39,11 +40,9 @@
     "@types/react": "^17.0.0",
     "@types/react-dom": "^17.0.0",
     "@types/react-syntax-highlighter": "^13.5.2",
-    "eslint": "^10.17.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.15.1",
-    "typescript": "~6.0.3",
-    "typescript-eslint": "^8.77.0"
+    "oxfmt": "0.84.0",
+    "oxlint": "^1.99.0",
+    "typescript": "~6.0.3"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1189.0",

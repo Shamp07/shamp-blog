@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "nextjs"],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "browser": true,
+    "node": true
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/immutability": "warn",
+    "nextjs/no-page-custom-font": "off",
+    "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
+    "eslint/no-console": "warn",
+    "eslint/no-unused-vars": ["error", { "ignoreRestSiblings": true }],
+    "eslint/prefer-const": "error",
+    "eslint/prefer-template": "error"
+  },
+  "ignorePatterns": ["next-env.d.ts"]
+}

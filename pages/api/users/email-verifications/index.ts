@@ -99,5 +99,3 @@ const generateRandom = (min: number, max: number) => (
 );
 
 export default handler;
-
-export {};
