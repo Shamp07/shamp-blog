@@ -7,7 +7,7 @@ import TextField from '@atoms/TextField';
 import styled from '@emotion/styled';
 import Button from '@atoms/Button';
 import * as T from '@types';
-import { CircularProgress } from '@mui/material';
+import CircularProgress from '@mui/material/CircularProgress';
 
 interface Props {
   email: string;

@@ -61,7 +61,7 @@ const Profile = () => {
     <>
       <Button onClick={menu.open}>
         <AvatarIcon>{userData.name.substring(0, 1)}</AvatarIcon>
-        <SortDownIcon icon={faSortDown} />
+        <SortDownIcon icon={faSortDown} widthAuto />
       </Button>
       <ProfileMenu
         anchorEl={menu.element}

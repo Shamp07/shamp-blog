@@ -1,6 +1,5 @@
 import React, { CSSProperties } from 'react';
 import RawButton, { ButtonProps } from '@mui/material/Button';
-import RawLoadingButton from '@mui/lab/LoadingButton';
 import styled from '@emotion/styled';
 
 interface Props extends ButtonProps {
@@ -32,7 +31,7 @@ const commonButtonStyle = {
   letterSpacing: 'normal',
 };
 
-export const LoadingButton = styled(RawLoadingButton)({
+export const LoadingButton = styled(RawButton)({
   '&&&': {
     ...commonButtonStyle,
   },

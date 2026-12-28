@@ -1,7 +1,6 @@
 import React, { ReactNode } from 'react';
 import styled from '@emotion/styled';
 import RawModal from '@mui/material/Modal';
-import Backdrop from '@mui/material/Backdrop';
 import RawBox from '@mui/material/Box';
 import Fade from '@mui/material/Fade';
 
@@ -22,10 +21,7 @@ const Modal = ({ children, title }: Props) => {
       open
       onClose={onClose}
       closeAfterTransition
-      BackdropComponent={Backdrop}
-      BackdropProps={{
-        timeout: 500,
-      }}
+      slotProps={{ backdrop: { transitionDuration: 500 } }}
     >
       <Fade in>
         <Box>

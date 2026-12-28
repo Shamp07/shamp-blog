@@ -1,7 +1,6 @@
 import React, { CSSProperties, KeyboardEvent } from 'react';
 import styled from '@emotion/styled';
-import RawTextField from '@mui/material/TextField';
-import { TextFieldProps } from '@mui/material/TextField/TextField';
+import RawTextField, { TextFieldProps } from '@mui/material/TextField';
 
 import dsPalette from '@constants/ds-palette';
 
@@ -43,7 +42,7 @@ const TextField = ({
       helperText={helperText}
       error={error}
       onKeyPress={onKeyPress}
-      inputProps={{ maxLength }}
+      slotProps={{ htmlInput: { maxLength } }}
     />
     {description && <Description>{description}</Description>}
   </Root>

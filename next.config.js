@@ -6,7 +6,6 @@ module.exports = {
     '@emotion/cache',
     '@emotion/react',
     '@emotion/styled',
-    '@mui/lab',
     '@mui/material',
     '@mui/styled-engine',
     '@mui/system',
