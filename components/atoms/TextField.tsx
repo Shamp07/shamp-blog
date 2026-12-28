@@ -61,7 +61,7 @@ TextField.defaultProps = {
 };
 
 interface RootProps {
-  borderless?: boolean
+  borderless?: boolean;
   customStyles?: CSSProperties;
 }
 

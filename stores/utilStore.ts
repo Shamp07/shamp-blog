@@ -10,11 +10,11 @@ interface Popup {
 }
 
 export interface UtilStore {
-  popup: Popup,
+  popup: Popup;
   menu: {
     name: string | null;
     element: Element | null;
-  }
+  };
   openPopup(popup: Popup): void;
   closePopup(): void;
   openHeaderMenu(event: MouseEvent<HTMLElement>): void;

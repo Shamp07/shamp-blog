@@ -26,7 +26,6 @@ const Profile = () => {
   const { utilStore } = stores();
 
   const { data: userData } = useAuth();
-  if (!userData) return null;
 
   const menu = useLocalObservable<MenuObservable>(() => ({
     element: null,
@@ -39,6 +38,8 @@ const Profile = () => {
   }));
 
   const signOutMutation = useSignOut();
+
+  if (!userData) return null;
 
   const onSignOut = () => {
     signOutMutation.mutate();

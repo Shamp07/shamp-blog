@@ -56,7 +56,7 @@ type VerificationErrorCode = 'VERIFICATION_CODE_MISMATCH' | UserNotFound | UserD
 type SignInErrorCode = UserNotFound | InvaildCredentials | UserDataInconsistent | 'ACCOUNT_DELETED' | 'EMAIL_NOT_VERIFIED';
 
 type ErrorResponse<T> = {
-  code: T
+  code: T;
 };
 
 export type SignUpErrorResponse = ErrorResponse<SignUpErrorCode>;

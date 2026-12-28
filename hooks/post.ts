@@ -4,7 +4,6 @@ import { useRouter } from 'next/router';
 
 import * as T from '@types';
 
-// eslint-disable-next-line import/prefer-default-export
 export const usePostForEdit = () => {
   const { query } = useRouter();
   const id = typeof query.id === 'string' ? query.id : undefined;

@@ -1,6 +1,5 @@
 const rtf = new Intl.RelativeTimeFormat('ko', { numeric: 'always' });
 
-// eslint-disable-next-line import/prefer-default-export
 export const formatRelative = (iso: string, now = Date.now()) => {
   const date = new Date(iso);
   const sec = Math.floor((now - date.getTime()) / 1000);

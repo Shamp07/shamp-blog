@@ -129,8 +129,8 @@ const updatePost = async (request: NextApiRequest, response: NextApiResponse) =>
       TableName: POST_TABLE,
       Key: { id },
       UpdateExpression:
-          `SET ${sets.join(', ')}${
-            removes.length ? ` REMOVE ${removes.join(', ')}` : ''}`,
+        `SET ${sets.join(', ')}${
+          removes.length ? ` REMOVE ${removes.join(', ')}` : ''}`,
       ConditionExpression: 'attribute_exists(id)',
       ExpressionAttributeNames: names,
       ExpressionAttributeValues: values,

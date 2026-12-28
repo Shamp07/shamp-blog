@@ -9,6 +9,5 @@ const useAuth = () => useQuery<T.User>(['auth', 'me'], async () => {
 });
 
 export {
-  // eslint-disable-next-line import/prefer-default-export
   useAuth,
 };

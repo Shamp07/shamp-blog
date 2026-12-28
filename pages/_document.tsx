@@ -5,7 +5,6 @@ import {
 
 const { GOOGLE_ANALYTICS_TRACKING_ID } = process.env;
 
-/* eslint-disable react/no-danger */
 const Document = () => {
   const gaScripts = GOOGLE_ANALYTICS_TRACKING_ID ? (
     <>

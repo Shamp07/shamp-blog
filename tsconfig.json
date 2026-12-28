@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "ignoreDeprecations": "6.0",
     "target": "es5",
     "module": "esnext",
     "allowJs": true,
@@ -63,6 +64,7 @@
       "dom.iterable",
       "esnext"
     ],
+    "types": ["node"],
     "noEmit": true,
     "resolveJsonModule": true,
     "isolatedModules": true,

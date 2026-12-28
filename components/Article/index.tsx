@@ -30,18 +30,18 @@ const Article = ({ post }: Props) => {
 
   const { data: userData } = useAuth();
 
+  const mutation = useMutation((id: string) => axios.delete('/api/posts', { params: { id } }));
+
+  useEffect(() => {
+    if (mutation.isSuccess) router.push(Page.HOME);
+  }, [mutation.isSuccess]);
+
   if (!post) return <NotExist />;
 
   const {
     id, title, content, publishedAt, editedAt,
     tags, summary, thumbnail,
   } = post;
-
-  const mutation = useMutation(() => axios.delete('/api/posts', { params: { id } }));
-
-  useEffect(() => {
-    if (mutation.isSuccess) router.push(Page.HOME);
-  }, [mutation.isSuccess]);
 
   const onEdit = () => {
     router.push(`${Page.WRITE}/${id}`);
@@ -51,7 +51,7 @@ const Article = ({ post }: Props) => {
     utilStore.openPopup({
       type: T.PopupType.CONFIRM,
       description: '정말로 글을 삭제하겠습니까?',
-      callback: mutation.mutate,
+      callback: () => mutation.mutate(id),
     });
   };
 

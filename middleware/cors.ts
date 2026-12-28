@@ -2,11 +2,11 @@ import Cors from 'cors';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 const initMiddleware = (
-  middleware: Function,
+  middleware: ReturnType<typeof Cors>,
 ) => (
   req: NextApiRequest, res: NextApiResponse,
 ) => new Promise((resolve, reject) => {
-  middleware(req, res, (result: object) => {
+  middleware(req, res, (result: unknown) => {
     if (result instanceof Error) {
       return reject(result);
     }

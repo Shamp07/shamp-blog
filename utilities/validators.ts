@@ -6,9 +6,13 @@ export const emailValidator = (email: string) => {
 export const passwordValidator = (password: string, passwordCheck: string) => {
   if (password.length < 8 || password.length > 20) {
     return '비밀번호는 8자리 ~ 20자리 이내로 입력해주세요.';
-  } if (password.search(/\s/) !== -1) {
+  }
+
+  if (password.search(/\s/) !== -1) {
     return '비밀번호는 공백 없이 입력해주세요.';
-  } if ([/[0-9]/g, /[a-z]/ig, /[`~!@#$%^&*|₩'";:/?]/gi].some((searcher) => password.search(searcher) < 0)) {
+  }
+
+  if ([/[0-9]/g, /[a-z]/ig, /[`~!@#$%^&*|₩'";:/?]/gi].some((searcher) => password.search(searcher) < 0)) {
     return '비밀번호는 영문, 숫자, 특수문자를 혼합하여 입력해주세요.';
   }
 
