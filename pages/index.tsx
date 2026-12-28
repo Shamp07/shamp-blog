@@ -5,23 +5,18 @@ import Home from '@components/Home';
 import * as T from '@types';
 
 interface Props {
-  posts: T.Post[];
+  firstPage: T.PostPage;
 }
 
-const Page = ({ posts }: Props) => <Home posts={posts} isDraft={false} />;
+const Page = ({ firstPage }: Props) => (
+  <Home key={T.POST_STATUS.PUBLISHED} firstPage={firstPage} status={T.POST_STATUS.PUBLISHED} />
+);
 
 export const getServerSideProps: GetServerSideProps<Props> = async () => {
-  const database = await import('@database');
+  const { getPostPage } = await import('@database/posts');
+  const firstPage = await getPostPage(T.POST_STATUS.PUBLISHED);
 
-  const { items } = await database.query<T.Post>({
-    TableName: 'blog-post',
-    IndexName: 'postStatus-publishedAt-index',
-    KeyConditionExpression: 'postStatus = :status',
-    ExpressionAttributeValues: { ':status': 'PUBLISHED' },
-    ScanIndexForward: false,
-    Limit: 10,
-  });
-  return { props: { posts: items } };
+  return firstPage ? { props: { firstPage } } : { notFound: true };
 };
 
 export default Page;

@@ -5,7 +5,10 @@ import * as T from '@types';
 
 interface Popup {
   type: T.PopupType | null;
+  title: string;
   description: string;
+  confirmText?: string;
+  isDanger?: boolean;
   callback: (() => void) | null;
 }
 
@@ -24,6 +27,7 @@ export interface UtilStore {
 const utilStore: UtilStore = {
   popup: {
     type: null,
+    title: '',
     description: '',
     callback: null,
   },

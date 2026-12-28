@@ -1,0 +1,55 @@
+import * as database from '@database';
+import * as T from '@types';
+import { POST_TABLE } from '@constants/database';
+
+const PAGE_SIZE = 10;
+
+const LISTS = {
+  [T.POST_STATUS.PUBLISHED]: { index: 'postStatus-publishedAt-index', sortKey: 'publishedAt' },
+  [T.POST_STATUS.DRAFT]: { index: 'postStatus-updatedAt-index', sortKey: 'updatedAt' },
+} as const;
+
+const encodeCursor = (id: string, sortValue: string) =>
+  Buffer.from(JSON.stringify([id, sortValue])).toString('base64url');
+
+const decodeCursor = (cursor: string) => {
+  try {
+    const decoded: unknown = JSON.parse(Buffer.from(cursor, 'base64url').toString());
+    if (!Array.isArray(decoded)) return undefined;
+
+    const [id, sortValue]: unknown[] = decoded;
+    if (typeof id !== 'string' || typeof sortValue !== 'string' || !id || !sortValue)
+      return undefined;
+
+    return { id, sortValue };
+  } catch {
+    return undefined;
+  }
+};
+
+// 커서가 올바르지 않으면 undefined를 돌려준다.
+export const getPostPage = async (
+  status: T.PostListStatus,
+  cursor?: string,
+): Promise<T.PostPage | undefined> => {
+  const { index, sortKey } = LISTS[status];
+  const start = cursor === undefined ? undefined : decodeCursor(cursor);
+  if (cursor !== undefined && !start) return undefined;
+
+  const { items, lastKey } = await database.query<T.Post>({
+    TableName: POST_TABLE,
+    IndexName: index,
+    KeyConditionExpression: 'postStatus = :status',
+    ExpressionAttributeValues: { ':status': status },
+    // 상태는 커서에서 받지 않는다. 공개 목록의 커서로 임시 글을 읽을 수 없게 하기 위해서다.
+    ExclusiveStartKey: start && { id: start.id, postStatus: status, [sortKey]: start.sortValue },
+    ScanIndexForward: false,
+    Limit: PAGE_SIZE,
+  });
+
+  return {
+    // 목록에서는 본문을 쓰지 않으므로 브라우저로 보내지 않는다.
+    posts: items.map(({ content, ...post }) => post),
+    nextCursor: lastKey ? encodeCursor(lastKey.id, lastKey[sortKey]) : null,
+  };
+};

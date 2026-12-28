@@ -5,16 +5,16 @@ import styled from '@emotion/styled';
 import dsPalette from '@constants/ds-palette';
 import * as T from '@types';
 import { MediaQuery } from '@constants/styles';
-import { Page } from '@utilities/route';
+import { getPostPath, Page } from '@utilities/route';
 import { formatRelative } from '@utilities/date';
 
 interface Props {
-  post: T.Post;
+  post: T.PostSummary;
   isDraft: boolean;
 }
 
 const PostCard = ({ post, isDraft }: Props) => {
-  const { id, title, slug, publishedAt, updatedAt, summary, thumbnail } = post;
+  const { id, title, publishedAt, updatedAt, summary, thumbnail } = post;
 
   const thumbnailImage = thumbnail ? (
     <ImageWrapper>
@@ -22,7 +22,7 @@ const PostCard = ({ post, isDraft }: Props) => {
     </ImageWrapper>
   ) : null;
 
-  const path = isDraft ? `${Page.WRITE}/${id}` : `${Page.POSTS}/${id}/${slug}`;
+  const path = isDraft ? `${Page.WRITE}/${id}` : getPostPath(post);
 
   return (
     <Root>

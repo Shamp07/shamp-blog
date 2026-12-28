@@ -3,7 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { observer } from 'mobx-react-lite';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import styled from '@emotion/styled';
 import axios from 'axios';
 
@@ -15,6 +15,7 @@ import { MediaQuery } from '@constants/styles';
 import { Page } from '@utilities/route';
 import { formatRelative } from '@utilities/date';
 import { useAuth } from '@hooks/auth';
+import { POST_LIST_KEY } from '@hooks/post';
 import NotExist from './NotExist';
 
 const ARTICLE_TITLE_SUFFIX = ' - Shamp Blog';
@@ -25,6 +26,7 @@ interface Props {
 
 const Article = ({ post }: Props) => {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const { utilStore } = stores();
 
@@ -32,7 +34,10 @@ const Article = ({ post }: Props) => {
 
   const mutation = useMutation({
     mutationFn: (id: string) => axios.delete('/api/posts', { params: { id } }),
-    onSuccess: () => router.push(Page.HOME),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: [POST_LIST_KEY] });
+      return router.push(Page.HOME);
+    },
   });
 
   if (!post) return <NotExist />;
@@ -46,7 +51,10 @@ const Article = ({ post }: Props) => {
   const onDelete = () => {
     utilStore.openPopup({
       type: T.PopupType.CONFIRM,
-      description: '정말로 글을 삭제하겠습니까?',
+      title: '글을 삭제할까요?',
+      description: '삭제한 글은 블로그에서 다시 볼 수 없습니다.',
+      confirmText: '삭제',
+      isDanger: true,
       callback: () => mutation.mutate(id),
     });
   };

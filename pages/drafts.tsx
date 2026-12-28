@@ -7,27 +7,21 @@ import { Page } from '@utilities/route';
 import { authenticate } from '@middleware/auth';
 
 interface Props {
-  posts: T.Post[];
+  firstPage: T.PostPage;
 }
 
-const DraftsPage = ({ posts }: Props) => <Home posts={posts} isDraft />;
+const DraftsPage = ({ firstPage }: Props) => (
+  <Home key={T.POST_STATUS.DRAFT} firstPage={firstPage} status={T.POST_STATUS.DRAFT} />
+);
 
-export const getServerSideProps: GetServerSideProps = async ({ req }) => {
+export const getServerSideProps: GetServerSideProps<Props> = async ({ req }) => {
   const result = await authenticate(req.cookies.token, T.USER_ROLE.ADMIN);
   if (!result.ok) return { redirect: { destination: Page.HOME, permanent: false } };
 
-  const database = await import('@database');
+  const { getPostPage } = await import('@database/posts');
+  const firstPage = await getPostPage(T.POST_STATUS.DRAFT);
 
-  const { items } = await database.query<T.Post>({
-    TableName: 'blog-post',
-    IndexName: 'postStatus-updatedAt-index',
-    KeyConditionExpression: 'postStatus = :status',
-    ExpressionAttributeValues: { ':status': 'DRAFT' },
-    ScanIndexForward: false,
-    Limit: 10,
-  });
-
-  return { props: { posts: items } };
+  return firstPage ? { props: { firstPage } } : { notFound: true };
 };
 
 export default DraftsPage;

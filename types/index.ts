@@ -138,10 +138,14 @@ export const POST_STATUS = {
 
 export type PostStatus = (typeof POST_STATUS)[keyof typeof POST_STATUS];
 
-export type PostSummary = Pick<
-  Post,
-  'id' | 'tags' | 'title' | 'slug' | 'summary' | 'thumbnail' | 'publishedAt'
->;
+export type PostSummary = Omit<Post, 'content'>;
+
+export type PostListStatus = Exclude<PostStatus, 'DELETED'>;
+
+export interface PostPage {
+  posts: PostSummary[];
+  nextCursor: string | null;
+}
 
 export type EditPost = Pick<Post, 'id' | 'tags' | 'title' | 'content' | 'postStatus'>;
 

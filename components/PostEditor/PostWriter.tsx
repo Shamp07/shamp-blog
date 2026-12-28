@@ -11,7 +11,7 @@ import dsPalette from '@constants/ds-palette';
 import { Page } from '@utilities/route';
 import * as T from '@types';
 import stores from '@stores';
-import { usePostForEdit } from '@hooks/post';
+import { POST_LIST_KEY, usePostForEdit } from '@hooks/post';
 import Editor from './Editor';
 
 interface WriteMutationVariables extends Pick<T.Post, 'title' | 'content' | 'tags'> {
@@ -47,11 +47,15 @@ const PostWriter = ({
   const { data: postData } = usePostForEdit();
   const isEdit = router.query.id && typeof router.query.id === 'string';
   const wasDraft = postData?.postStatus === T.POST_STATUS.DRAFT;
+  const wasPublished = postData?.postStatus === T.POST_STATUS.PUBLISHED;
 
   const [errorMessage, setErrorMessage] = useState('');
 
   const moveToHome = () => router.push(Page.HOME);
   const moveToDrafts = () => router.push(Page.DRAFTS);
+
+  // 목록으로 돌아갔을 때 바뀌기 전 목록이 보이지 않게 한다.
+  const clearPostList = () => queryClient.removeQueries({ queryKey: [POST_LIST_KEY] });
 
   const onSaveError = ({ response }: AxiosError) =>
     setErrorMessage(
@@ -62,13 +66,18 @@ const PostWriter = ({
 
   const mutation = useMutation<void, AxiosError, WriteMutationVariables>({
     mutationFn: (data) => axios.post('/api/posts', data),
-    onSuccess: (_, { isDraft }) => (isDraft ? moveToDrafts() : moveToHome()),
+    onSuccess: (_, { isDraft }) => {
+      clearPostList();
+
+      return isDraft ? moveToDrafts() : moveToHome();
+    },
     onError: onSaveError,
   });
   const putMutation = useMutation<void, AxiosError, WriteMutationVariables>({
     mutationFn: (data) => axios.put('/api/posts', data),
     onSuccess: (_, { id, isDraft }) => {
       queryClient.invalidateQueries({ queryKey: ['posts', id] });
+      clearPostList();
 
       return isDraft ? moveToDrafts() : moveToHome();
     },
@@ -76,16 +85,23 @@ const PostWriter = ({
   });
   const deleteMutation = useMutation<void, AxiosError, T.Post['id']>({
     mutationFn: (id) => axios.delete('/api/posts', { params: { id } }),
-    onSuccess: moveToDrafts,
+    onSuccess: () => {
+      clearPostList();
+
+      return moveToDrafts();
+    },
     onError: () => setErrorMessage('글을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.'),
   });
 
+  const checkForm = () => {
+    const isValid = Boolean(title.trim() && tags.length && content?.trim());
+    setErrorMessage(isValid ? '' : '제목, 태그, 본문을 모두 입력해 주세요.');
+
+    return isValid;
+  };
+
   const addPost = (isDraft: boolean) => {
-    if (!title.trim() || !tags.length || !content?.trim()) {
-      setErrorMessage('제목, 태그, 본문을 모두 입력해 주세요.');
-      return;
-    }
-    setErrorMessage('');
+    if (content === null) return;
 
     const data = {
       title,
@@ -102,8 +118,27 @@ const PostWriter = ({
     }
   };
 
-  const onAddPost = () => addPost(false);
-  const onAddDraftPost = () => addPost(true);
+  const onAddPost = () => {
+    if (checkForm()) addPost(false);
+  };
+
+  const onAddDraftPost = () => {
+    if (!checkForm()) return;
+
+    if (!wasPublished) {
+      addPost(true);
+      return;
+    }
+
+    utilStore.openPopup({
+      type: T.PopupType.CONFIRM,
+      title: '발행한 글을 숨길까요?',
+      description:
+        '임시 저장하면 이 글이 블로그에서 보이지 않습니다. 임시 글에서 다시 발행할 수 있습니다.',
+      confirmText: '임시 저장',
+      callback: () => addPost(true),
+    });
+  };
 
   const onDeleteDraftPost = () => {
     const { id } = router.query;
@@ -111,7 +146,10 @@ const PostWriter = ({
 
     utilStore.openPopup({
       type: T.PopupType.CONFIRM,
-      description: '정말로 글을 삭제하겠습니까?',
+      title: '글을 삭제할까요?',
+      description: '삭제한 글은 블로그에서 다시 볼 수 없습니다.',
+      confirmText: '삭제',
+      isDanger: true,
       callback: () => deleteMutation.mutate(id),
     });
   };

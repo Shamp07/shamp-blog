@@ -1,6 +1,25 @@
-import React from 'react';
+import { GetServerSideProps } from 'next';
 
-// TODO: 추후 slug 없이 postId로만 접근하는 분기 추가 예정
-const Post = () => <></>;
+import NotExist from '@components/Article/NotExist';
+import { POST_TABLE } from '@constants/database';
+import * as T from '@types';
+import { getPostPath } from '@utilities/route';
 
-export default Post;
+export const getServerSideProps: GetServerSideProps = async ({ params, res }) => {
+  const database = await import('@database');
+
+  const post = await database.get<T.Post>({
+    TableName: POST_TABLE,
+    Key: { id: String(params?.postId) },
+  });
+
+  if (post?.postStatus !== T.POST_STATUS.PUBLISHED) {
+    res.statusCode = 404;
+    return { props: {} };
+  }
+
+  // 제목을 고치면 slug도 바뀌므로 브라우저가 기억하지 않는 임시 리다이렉트를 쓴다.
+  return { redirect: { destination: getPostPath(post), permanent: false } };
+};
+
+export default NotExist;
