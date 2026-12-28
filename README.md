@@ -224,7 +224,7 @@ blog.shamp@gmail.com
 
 * [Font Awesome](https://fontawesome.com)
 * [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
-* [tui.editor](https://ui.toast.com/tui-editor)
+* [md-editor-rt](https://github.com/imzbf/md-editor-rt)
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 

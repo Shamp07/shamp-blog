@@ -1,91 +1,153 @@
-import React, { useEffect, useEffectEvent, useRef } from 'react';
-import Editor, { type EditorOptions } from '@toast-ui/editor';
-import '@toast-ui/editor/dist/toastui-editor.css';
+import React, { useRef } from 'react';
 import styled from '@emotion/styled';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faMinus } from '@fortawesome/free-solid-svg-icons';
+import {
+  MdEditor,
+  NormalToolbar,
+  type EditorProps,
+  type ExposeParam,
+  type UploadImgEvent,
+} from 'md-editor-rt';
 
-export interface Props extends Omit<EditorOptions, 'el' | 'events'> {
-  onChange(value: string): void;
+import dsPalette from '@constants/ds-palette';
+import { LANGUAGE } from './setup';
+
+// 숫자는 defToolbars의 순서를 가리킨다.
+const HORIZONTAL_RULE = 0;
+
+const TOOLBARS: EditorProps['toolbars'] = [
+  'title',
+  'bold',
+  'italic',
+  'strikeThrough',
+  '-',
+  HORIZONTAL_RULE,
+  'quote',
+  '-',
+  'unorderedList',
+  'orderedList',
+  'task',
+  '-',
+  'table',
+  'image',
+  'link',
+  '-',
+  'codeRow',
+  'code',
+  '-',
+  'revoke',
+  'next',
+];
+
+interface Props extends Pick<EditorProps, 'value' | 'placeholder' | 'style' | 'onChange'> {
+  onUploadImg: UploadImgEvent;
 }
 
-// 툴바가 크기 계산을 200ms까지 미뤄 두는데, 그 전에 destroy하면 제거된 DOM을 건드려 에러가 난다.
-const DESTROY_DELAY = 500;
+const WrappedEditor = ({ onUploadImg, ...props }: Props) => {
+  const editorRef = useRef<ExposeParam>(null);
 
-// @toast-ui/react-editor가 React 17까지만 지원해서 에디터 본체를 직접 감싼다.
-// 옵션은 처음 마운트될 때만 반영된다.
-const WrappedEditor = ({ onChange, ...options }: Props) => {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const handleChange = useEffectEvent(onChange);
-  const createEditor = useEffectEvent((el: HTMLElement) => {
-    const editor: Editor = new Editor({
-      ...options,
-      el,
-      events: { change: () => handleChange(editor.getMarkdown()) },
+  // 붙여넣기와 달리 끌어다 놓은 이미지는 에디터가 처리하지 않아 직접 올린다.
+  const onDrop = (event: DragEvent) => {
+    const images = Array.from(event.dataTransfer?.files ?? []).filter(({ type }) =>
+      type.startsWith('image/'),
+    );
+    const view = editorRef.current?.getEditorView();
+    if (!images.length || !view) return;
+
+    event.preventDefault();
+    const anchor = view.posAtCoords({ x: event.clientX, y: event.clientY }, false);
+    view.dispatch({ selection: { anchor } });
+    view.focus();
+
+    onUploadImg(images, (uploaded) => {
+      const markdown = uploaded
+        .map((image) =>
+          typeof image === 'string' ? `![](${image})\n` : `![${image.alt}](${image.url})\n`,
+        )
+        .join('');
+      view.dispatch(view.state.replaceSelection(markdown));
     });
-    return editor;
-  });
+  };
 
-  useEffect(() => {
-    if (!rootRef.current) return undefined;
-
-    const editor = createEditor(rootRef.current);
-    return () => {
-      setTimeout(() => editor.destroy(), DESTROY_DELAY);
-    };
-  }, []);
+  const insertHorizontalRule = () =>
+    editorRef.current?.insert((selected) => ({
+      targetValue: `${selected}\n\n---\n\n`,
+      select: false,
+      deviationStart: 0,
+      deviationEnd: 0,
+    }));
 
   return (
     <Root>
-      <div ref={rootRef} />
+      <MdEditor
+        {...props}
+        onUploadImg={onUploadImg}
+        onDrop={onDrop}
+        ref={editorRef}
+        language={LANGUAGE}
+        toolbars={TOOLBARS}
+        defToolbars={[
+          <NormalToolbar key="horizontal-rule" title="구분선" onClick={insertHorizontalRule}>
+            <FontAwesomeIcon icon={faMinus} />
+          </NormalToolbar>,
+        ]}
+        footers={[]}
+        preview={false}
+        noHighlight
+        noKatex
+        noMermaid
+        noEcharts
+        noPrettier
+      />
     </Root>
   );
 };
 
 const Root = styled.div({
-  '&&& *': {
+  '&&& .md-editor': {
+    '--md-color': dsPalette.typePrimary.toString(),
+    '--md-scrollbar-bg-color': 'transparent',
+    border: 0,
     fontFamily: 'inherit',
   },
 
-  '&&& .ProseMirror': {
+  '&&& .md-editor-toolbar-wrapper': {
+    height: 'auto',
+    padding: '0 0 .75rem',
+    border: 0,
+  },
+
+  '&&& .md-editor-toolbar, &&& .md-editor-toolbar-left': {
+    flexWrap: 'wrap',
+    minWidth: 0,
+  },
+
+  '&&& .md-editor-toolbar-item': {
+    padding: '.25rem',
+  },
+
+  '&&& .md-editor-toolbar svg': {
+    width: '1.25rem',
+    height: '1.25rem',
+  },
+
+  '&&& .cm-editor': {
+    color: 'inherit',
     fontSize: '1.125rem',
+  },
+
+  '&&& .cm-scroller': {
+    fontFamily: 'inherit',
+    lineHeight: 1.5,
+  },
+
+  '&&& .cm-content': {
+    marginLeft: '0 !important',
+  },
+
+  '&&& .cm-line': {
     paddingLeft: 0,
-    paddingRight: 0,
-  },
-
-  '.toastui-editor-md-heading1': {
-    fontSize: '2.5rem',
-  },
-
-  '.toastui-editor-md-heading2': {
-    fontSize: '2rem',
-  },
-
-  '.toastui-editor-md-heading3': {
-    fontSize: '1.5rem',
-  },
-
-  '.toastui-editor-md-heading4': {
-    fontSize: '1.125rem;',
-  },
-
-  '&&& .toastui-editor-md-tab-container': {
-    display: 'none !important',
-  },
-
-  '.toastui-editor-defaultUI': {
-    border: 0,
-  },
-
-  '.toastui-editor-defaultUI-toolbar': {
-    padding: 0,
-    border: 0,
-    background: 'transparent',
-    button: {
-      border: '1.5px solid white',
-      backgroundPositionY: '4px',
-      ':not(:disabled):hover': {
-        border: '1.5px solid white',
-      },
-    },
   },
 });
 

@@ -179,6 +179,7 @@ const PostWriter = ({
 const Root = styled.div({
   display: 'flex',
   flex: '1 1 0%',
+  minWidth: 0,
   flexDirection: 'column',
   justifyContent: 'space-between',
   boxShadow: 'rgb(0 0 0 / 2%) 0 0 8px',
