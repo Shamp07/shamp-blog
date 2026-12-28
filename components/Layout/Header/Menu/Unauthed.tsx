@@ -1,25 +1,12 @@
 import React from 'react';
-import styled from '@emotion/styled';
-import Link from 'next/link';
 
-import dsPalette from '@constants/ds-palette';
+import { LinkButton } from '@atoms/Button';
 import { Page } from '@utilities/route';
 
-const Unauthed = () => <Root href={Page.SIGN_IN}>로그인</Root>;
-
-const Root = styled(Link)({
-  display: 'flex',
-  alignItems: 'center',
-  fontSize: '1rem',
-  cursor: 'pointer',
-  background: dsPalette.themePrimary.toString(),
-  color: dsPalette.themeWhite.toString(),
-  paddingLeft: '1rem',
-  paddingRight: '1rem',
-  height: '2rem',
-  borderRadius: '1rem',
-  fontWeight: 700,
-  textDecoration: 'none',
-});
+const Unauthed = () => (
+  <LinkButton href={Page.SIGN_IN} size="small">
+    로그인
+  </LinkButton>
+);
 
 export default Unauthed;

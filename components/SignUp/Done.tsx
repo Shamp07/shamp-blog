@@ -1,51 +1,25 @@
-import React, { CSSProperties } from 'react';
-import Link from 'next/link';
+import React from 'react';
 import styled from '@emotion/styled';
 
-import Button from '@atoms/Button';
+import { LinkButton } from '@atoms/Button';
+import { FormTitle } from '@atoms/FormCard';
 import { Page } from '@utilities/route';
-import dsPalette from '@constants/ds-palette';
 
 const Done = () => (
-  <div>
-    <Title>회원가입 완료</Title>
-    <Description>
-      회원가입이 정상적으로 완료되었습니다.
-      <br />
-      <br />
-      아래의 버튼을 눌러 로그인 해보세요!
-    </Description>
-    <SignInLink href={Page.SIGN_IN}>
-      <Button customStyles={signInButtonStyles} variant="contained">
-        로그인하러 가기
-      </Button>
-    </SignInLink>
-  </div>
+  <>
+    <FormTitle>회원가입 완료</FormTitle>
+    <Description>회원가입이 정상적으로 완료되었습니다. 이제 로그인할 수 있습니다.</Description>
+    <LinkButton href={Page.SIGN_IN} size="large" fullWidth>
+      로그인하러 가기
+    </LinkButton>
+  </>
 );
 
-const Title = styled.h1({
-  marginBottom: '1rem',
+const Description = styled.p({
+  margin: '0 0 2rem',
+  lineHeight: 1.6,
   textAlign: 'center',
+  wordBreak: 'keep-all',
 });
-
-const Description = styled.div({
-  fontSize: '.875rem',
-  margin: '30px 0',
-  textAlign: 'center',
-});
-
-const SignInLink = styled(Link)({
-  display: 'block',
-  color: dsPalette.typeWhite.toString(),
-  textDecorationLine: 'none',
-  width: '100%',
-  height: '100%',
-});
-
-const signInButtonStyles: CSSProperties = {
-  width: '100%',
-  fontSize: '.9rem',
-  padding: '.9rem',
-};
 
 export default Done;

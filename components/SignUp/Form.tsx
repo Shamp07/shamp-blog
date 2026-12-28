@@ -1,12 +1,14 @@
-import React, { ChangeEvent, CSSProperties } from 'react';
+import React, { ChangeEvent } from 'react';
 import { observer, useLocalObservable } from 'mobx-react-lite';
 import styled from '@emotion/styled';
 import { useMutation } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
 
 import dsPalette from '@constants/ds-palette';
+import { Radius } from '@constants/styles';
 import TextField from '@atoms/TextField';
 import Button from '@atoms/Button';
+import { FormFields, FormTitle } from '@atoms/FormCard';
 import { emailValidator, passwordValidator } from '@utilities/validators';
 import * as T from '@types';
 
@@ -109,15 +111,14 @@ const Form = ({ setSignUp, next }: Props) => {
     mutation.mutate();
   };
 
-  const isAvailable = Object.values(form.values).every((str) => str.trim()) && !mutation.isPending;
+  const isAvailable = Object.values(form.values).every((str) => str.trim());
 
   return (
     <div>
-      <Title>회원가입</Title>
-      <Wrapper>
+      <FormTitle>회원가입</FormTitle>
+      <FormFields>
         <TextField
           label="이메일 주소"
-          variant="standard"
           name="email"
           onChange={form.onChange}
           value={form.values.email}
@@ -127,7 +128,6 @@ const Form = ({ setSignUp, next }: Props) => {
         />
         <TextField
           label="이름"
-          variant="standard"
           name="name"
           onChange={form.onChange}
           value={form.values.name}
@@ -136,7 +136,6 @@ const Form = ({ setSignUp, next }: Props) => {
         <TextField
           type="password"
           label="비밀번호"
-          variant="standard"
           name="password"
           onChange={form.onChange}
           value={form.values.password}
@@ -145,7 +144,6 @@ const Form = ({ setSignUp, next }: Props) => {
         <TextField
           type="password"
           label="비밀번호 확인"
-          variant="standard"
           name="passwordCheck"
           onChange={form.onChange}
           value={form.values.passwordCheck}
@@ -153,7 +151,7 @@ const Form = ({ setSignUp, next }: Props) => {
           error={form.errors[RegisterForm.PASSWORD].isError}
           description="8~20자 영문 대 소문자, 숫자, 특수문자를 사용해주세요."
         />
-      </Wrapper>
+      </FormFields>
       <Notice>
         <ul>
           <li>비밀번호는 단방향 암호화되어 블로그 주인조차 알 방법이 없습니다.</li>
@@ -167,9 +165,10 @@ const Form = ({ setSignUp, next }: Props) => {
         </ul>
       </Notice>
       <Button
-        customStyles={signUpButtonStyles}
-        variant="contained"
+        size="large"
+        fullWidth
         disabled={!isAvailable}
+        loading={mutation.isPending}
         onClick={onSignUp}
       >
         회원가입
@@ -182,31 +181,15 @@ const GithubLink = styled.a({
   color: dsPalette.themePrimary.toString(),
 });
 
-const Title = styled.h1({
-  marginBottom: '1rem',
-  textAlign: 'center',
-});
-
-const Wrapper = styled.div({
-  '& > div': {
-    marginBottom: '20px',
-  },
-});
-
-const signUpButtonStyles: CSSProperties = {
-  width: '100%',
-  fontSize: '.9rem',
-  padding: '.9rem',
-};
-
 const Notice = styled.div({
-  color: dsPalette.typeSecond.toString(),
-  backgroundColor: dsPalette.themeBackground.toString(),
-  lineHeight: 1.5,
-  fontSize: '.75rem',
+  marginBottom: '1.5rem',
   padding: '1rem 1rem 1rem 2rem',
-  marginBottom: '1rem',
-  borderRadius: '.25rem',
+  borderRadius: Radius.SMALL,
+  background: dsPalette.surface.toString(),
+  color: dsPalette.typeSecond.toString(),
+  fontSize: '.8125rem',
+  lineHeight: 1.6,
+  wordBreak: 'keep-all',
 });
 
 export default observer(Form);

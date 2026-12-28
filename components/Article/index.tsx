@@ -8,6 +8,7 @@ import styled from '@emotion/styled';
 import axios from 'axios';
 
 import dsPalette from '@constants/ds-palette';
+import Button from '@atoms/Button';
 import Viewer from '@atoms/Viewer';
 import stores from '@stores';
 import * as T from '@types';
@@ -63,8 +64,12 @@ const Article = ({ post }: Props) => {
 
   const options = isAdmin ? (
     <OptionWrapper>
-      <Option onClick={onEdit}>수정</Option>
-      <Option onClick={onDelete}>삭제</Option>
+      <Button variant="secondary" size="small" onClick={onEdit}>
+        수정
+      </Button>
+      <Button variant="dangerSoft" size="small" onClick={onDelete}>
+        삭제
+      </Button>
     </OptionWrapper>
   ) : null;
 
@@ -158,6 +163,8 @@ const Title = styled.h1({
 const DetailWrapper = styled.div({
   display: 'flex',
   justifyContent: 'space-between',
+  alignItems: 'center',
+  minHeight: '2rem',
   color: dsPalette.typeSecond.toString(),
 
   [MediaQuery[T.Device.MOBILE]]: {
@@ -167,25 +174,7 @@ const DetailWrapper = styled.div({
 
 const OptionWrapper = styled.div({
   display: 'flex',
-});
-
-const Option = styled.button({
-  fontSize: 'inherit',
-  marginLeft: '.5rem',
-  padding: 0,
-  outline: 'none',
-  border: 'none',
-  background: 'none',
-  cursor: 'pointer',
-  color: 'inherit',
-
-  '&:hover': {
-    color: dsPalette.typePrimary.toString(),
-  },
-
-  [MediaQuery[T.Device.MOBILE]]: {
-    fontSize: '.875rem',
-  },
+  gap: '.5rem',
 });
 
 const TagWrapper = styled.div({
@@ -196,7 +185,7 @@ const TagWrapper = styled.div({
 
 const Tag = styled(Link)({
   marginBottom: '.875rem',
-  background: dsPalette.tag.background.toString(),
+  background: dsPalette.surface.toString(),
   paddingLeft: '1rem',
   paddingRight: '1rem',
   height: '2rem',

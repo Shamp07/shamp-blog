@@ -1,95 +1,122 @@
-import React, { CSSProperties, KeyboardEvent } from 'react';
+import React, { ChangeEvent, CSSProperties, KeyboardEvent, useId } from 'react';
 import styled from '@emotion/styled';
-import RawTextField, { TextFieldProps } from '@mui/material/TextField';
 
 import dsPalette from '@constants/ds-palette';
+import { Radius } from '@constants/styles';
 
-type Props = TextFieldProps & {
+interface Props {
+  type?: 'text' | 'password';
+  label?: string;
+  name?: string;
+  value: string;
+  placeholder?: string;
   maxLength?: number;
   description?: string;
+  helperText?: string;
+  error?: boolean;
   borderless?: boolean;
   customStyles?: CSSProperties;
+  onChange(event: ChangeEvent<HTMLInputElement>): void;
   onKeyPress?(event: KeyboardEvent<HTMLInputElement>): void;
-};
-
-const TextField = ({
-  type,
-  label,
-  variant,
-  size,
-  name,
-  onChange,
-  placeholder,
-  value,
-  helperText,
-  error,
-  description,
-  onKeyPress,
-  borderless = false,
-  customStyles,
-  maxLength,
-}: Props) => (
-  <Root borderless={borderless} customStyles={customStyles}>
-    <Field
-      type={type}
-      label={label}
-      variant={variant}
-      size={size}
-      name={name}
-      placeholder={placeholder}
-      onChange={onChange}
-      value={value}
-      helperText={helperText}
-      error={error}
-      onKeyPress={onKeyPress}
-      slotProps={{ htmlInput: { maxLength } }}
-    />
-    {description && <Description>{description}</Description>}
-  </Root>
-);
-
-interface RootProps {
-  borderless?: boolean;
-  customStyles?: CSSProperties;
 }
 
-const Root = styled.div<RootProps>(({ borderless, customStyles }) => ({
-  '& label': {
-    fontSize: '.8rem',
-  },
+const TextField = ({
+  type = 'text',
+  label,
+  description,
+  helperText,
+  error = false,
+  borderless = false,
+  customStyles,
+  placeholder,
+  ...props
+}: Props) => {
+  const id = useId();
+  const helperId = `${id}-helper`;
+  const descriptionId = `${id}-description`;
+  const describedBy = [helperText && helperId, description && descriptionId]
+    .filter(Boolean)
+    .join(' ');
 
-  ...(borderless
-    ? {
-        '& fieldset': {
-          border: 0,
-        },
-      }
-    : null),
+  const Field = borderless ? PlainInput : Input;
 
-  '& .MuiTextField-root input': {
-    ...customStyles,
-  },
-}));
+  return (
+    <Root>
+      {label && <Label htmlFor={id}>{label}</Label>}
+      <Field
+        {...props}
+        id={id}
+        type={type}
+        placeholder={placeholder}
+        aria-label={label ? undefined : placeholder}
+        aria-invalid={error}
+        aria-describedby={describedBy || undefined}
+        style={customStyles}
+      />
+      {helperText && (
+        <Helper id={helperId} data-error={error}>
+          {helperText}
+        </Helper>
+      )}
+      {description && <Helper id={descriptionId}>{description}</Helper>}
+    </Root>
+  );
+};
 
-const Field = styled(RawTextField)({
+const Root = styled.div({
+  minWidth: 0,
+});
+
+const Label = styled.label({
+  display: 'block',
+  marginBottom: '.5rem',
+  fontSize: '.875rem',
+  fontWeight: 700,
+});
+
+const PlainInput = styled.input({
+  boxSizing: 'border-box',
   width: '100%',
-  '&&& *': {
-    fontFamily: 'inherit',
+  padding: 0,
+  border: 0,
+  outline: 0,
+  background: 'transparent',
+  color: 'inherit',
+  fontFamily: 'inherit',
+  fontSize: '1rem',
+
+  '&::placeholder': {
+    color: dsPalette.typeDisabled.toString(),
   },
 });
 
-const Description = styled.div({
-  color: dsPalette.typeBlack.toString(),
-  opacity: 0.6,
-  fontWeight: 400,
-  fontSize: '.75rem',
-  lineHeight: 1.66,
-  letterSpacing: '.03333em',
-  textAlign: 'left',
-  marginTop: '3px',
-  marginRight: 0,
-  marginBottom: 0,
-  marginLeft: 0,
+const Input = styled(PlainInput)({
+  height: '3rem',
+  padding: '0 1rem',
+  borderRadius: Radius.SMALL,
+  background: dsPalette.surface.toString(),
+  transition: 'background .125s ease-in 0s, box-shadow .125s ease-in 0s',
+
+  '&:focus': {
+    background: dsPalette.themeWhite.toString(),
+    boxShadow: `inset 0 0 0 2px ${dsPalette.themePrimary.toString()}`,
+  },
+
+  '&[aria-invalid="true"]': {
+    boxShadow: `inset 0 0 0 2px ${dsPalette.themeDanger.toString()}`,
+  },
+});
+
+const Helper = styled.div({
+  marginTop: '.5rem',
+  color: dsPalette.typeSecond.toString(),
+  fontSize: '.8125rem',
+  lineHeight: 1.5,
+  wordBreak: 'keep-all',
+
+  '&[data-error="true"]': {
+    color: dsPalette.themeDanger.toString(),
+  },
 });
 
 export default TextField;

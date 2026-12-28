@@ -5,11 +5,11 @@ import MenuItem from '@mui/material/MenuItem';
 import styled from '@emotion/styled';
 import Menu from '@mui/material/Menu';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSortDown } from '@fortawesome/free-solid-svg-icons';
-import Avatar from '@mui/material/Avatar';
+import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
 
 import stores from '@stores';
 import dsPalette from '@constants/ds-palette';
+import { Radius, Shadow } from '@constants/styles';
 import { Page } from '@utilities/route';
 import { useAuth } from '@hooks/auth';
 import { useSignOut } from '@hooks/user';
@@ -59,10 +59,16 @@ const Profile = () => {
 
   return (
     <>
-      <Button onClick={menu.open}>
+      <ProfileButton
+        type="button"
+        aria-label="내 메뉴"
+        aria-haspopup="menu"
+        aria-expanded={Boolean(menu.element)}
+        onClick={menu.open}
+      >
         <AvatarIcon>{userData.name.substring(0, 1)}</AvatarIcon>
-        <SortDownIcon icon={faSortDown} widthAuto />
-      </Button>
+        <ArrowIcon icon={faChevronDown} widthAuto />
+      </ProfileButton>
       <ProfileMenu
         anchorEl={menu.element}
         open={Boolean(menu.element)}
@@ -78,55 +84,71 @@ const Profile = () => {
   );
 };
 
-const Button = styled.button({
+const ProfileButton = styled.button({
   display: 'flex',
-  border: 0,
-  cursor: 'pointer',
-  marginLeft: '1rem',
   alignItems: 'center',
+  gap: '.5rem',
+  padding: '.25rem .75rem .25rem .25rem',
+  border: 0,
+  borderRadius: '1.5rem',
   background: 'transparent',
   fontFamily: 'inherit',
+  cursor: 'pointer',
+  transition: 'background .125s ease-in 0s',
 
-  '&:hover': {
-    '& > svg': {
-      color: dsPalette.typePrimary.toString(),
-    },
+  '&:hover, &[aria-expanded="true"]': {
+    background: dsPalette.surface.toString(),
+  },
+
+  '&:focus-visible': {
+    outline: `2px solid ${dsPalette.themePrimary.toString()}`,
   },
 });
 
-const AvatarIcon = styled(Avatar)({
-  marginRight: '.5rem',
-  '&&&': {
-    fontFamily: 'inherit',
-  },
+const AvatarIcon = styled.span({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '2rem',
+  height: '2rem',
+  borderRadius: '50%',
+  background: dsPalette.themePrimarySoft.toString(),
+  color: dsPalette.themePrimary.toString(),
+  fontSize: '1rem',
+  fontWeight: 700,
 });
 
-const SortDownIcon = styled(FontAwesomeIcon)({
+const ArrowIcon = styled(FontAwesomeIcon)({
   color: dsPalette.typeSecond.toString(),
+  fontSize: '.75rem',
 });
 
 const ProfileMenu = styled(Menu)({
-  '&&&': {
-    '& > .MuiPaper-elevation': {
-      boxShadow: 'rgb(0 0 0 / 10%) 0 5px 8px',
-      color: dsPalette.typePrimary.toString(),
-      borderTop: 0,
-      marginTop: '11px',
-      borderTopLeftRadius: 0,
-      borderTopRightRadius: 0,
-      '& > ul': {
-        padding: 0,
-        fontSize: '1rem',
-      },
-    },
+  '& .MuiPaper-root': {
+    marginTop: '.5rem',
+    borderRadius: Radius.LARGE,
+    boxShadow: Shadow.FLOATING,
+    color: dsPalette.typePrimary.toString(),
+  },
+
+  '& .MuiMenu-list': {
+    padding: '.5rem',
   },
 });
 
 const ProfileMenuItem = styled(MenuItem)({
   '&&&': {
+    minWidth: '10rem',
+    minHeight: 0,
+    padding: '.625rem .75rem',
+    borderRadius: Radius.SMALL,
     fontFamily: 'inherit',
-    padding: '12px 16px',
-    minWidth: '167px',
+    fontSize: '1rem',
+    lineHeight: 1.5,
+
+    '&:hover, &.Mui-focusVisible': {
+      background: dsPalette.surface.toString(),
+    },
   },
 });
 

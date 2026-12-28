@@ -7,7 +7,7 @@ import Fade from '@mui/material/Fade';
 import stores from '@stores';
 import * as T from '@types';
 import dsPalette from '@constants/ds-palette';
-import { MediaQuery } from '@constants/styles';
+import { MediaQuery, Radius, Shadow } from '@constants/styles';
 
 const TITLE_ID = 'modal-title';
 const DESCRIPTION_ID = 'modal-description';
@@ -56,9 +56,9 @@ const Box = styled(RawBox)({
   width: '24rem',
   maxWidth: 'calc(100% - 2rem)',
   padding: '2rem',
-  borderRadius: '1rem',
+  borderRadius: Radius.LARGE,
   background: dsPalette.themeWhite.toString(),
-  boxShadow: 'rgb(0 0 0 / 12%) 0 12px 32px 0',
+  boxShadow: Shadow.FLOATING,
   color: dsPalette.typePrimary.toString(),
   wordBreak: 'keep-all',
 
@@ -79,7 +79,7 @@ const Title = styled.h2({
 
 const Description = styled.p({
   margin: '.5rem 0 0',
-  color: dsPalette.typeSecond.darken(0.2).toString(),
+  color: dsPalette.typeSecond.toString(),
   fontSize: '1rem',
   lineHeight: 1.6,
 });

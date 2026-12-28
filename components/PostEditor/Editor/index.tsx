@@ -45,7 +45,7 @@ const Editor = ({ content, onChange, onError }: Props) => {
     <WrappedEditor
       value={content}
       placeholder="내용을 입력해주세요..."
-      style={{ height: '70vh' }}
+      style={{ height: '100%' }}
       onChange={onChange}
       onUploadImg={onUploadImg}
     />

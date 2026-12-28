@@ -8,6 +8,7 @@ import styled from '@emotion/styled';
 import Button from '@atoms/Button';
 import TextField from '@atoms/TextField';
 import dsPalette from '@constants/ds-palette';
+import { MediaQuery } from '@constants/styles';
 import { Page } from '@utilities/route';
 import * as T from '@types';
 import stores from '@stores';
@@ -157,14 +158,7 @@ const PostWriter = ({
   const isPending = [mutation, putMutation, deleteMutation].some((item) => item.isPending);
 
   const deleteButton = isEdit ? (
-    <Button
-      size="small"
-      variant="outlined"
-      customStyles={buttonStyles}
-      onClick={onDeleteDraftPost}
-      disabled={isPending}
-      color="error"
-    >
+    <Button variant="dangerSoft" onClick={onDeleteDraftPost} disabled={isPending}>
       삭제
     </Button>
   ) : null;
@@ -173,7 +167,6 @@ const PostWriter = ({
     <Root>
       <WriteForm>
         <TextField
-          variant="outlined"
           name="title"
           placeholder="제목을 입력하세요"
           value={title}
@@ -189,7 +182,6 @@ const PostWriter = ({
               </Tag>
             ))}
             <TextField
-              variant="outlined"
               name="tag"
               placeholder="태그를 입력하세요"
               value={tag}
@@ -205,29 +197,16 @@ const PostWriter = ({
         )}
       </WriteForm>
       <WriteFooter>
-        <Button size="small" variant="outlined" customStyles={buttonStyles} onClick={moveToHome}>
+        <Button variant="secondary" onClick={moveToHome}>
           나가기
         </Button>
         {errorMessage && <ErrorMessage role="alert">{errorMessage}</ErrorMessage>}
         <ButtonWrapper>
           {deleteButton}
-          <Button
-            size="small"
-            variant="outlined"
-            customStyles={buttonStyles}
-            onClick={onAddDraftPost}
-            disabled={isPending}
-          >
+          <Button variant="secondary" onClick={onAddDraftPost} disabled={isPending}>
             임시 저장
           </Button>
-          <Button
-            color="primary"
-            size="small"
-            variant="contained"
-            customStyles={buttonStyles}
-            onClick={onAddPost}
-            disabled={isPending}
-          >
+          <Button onClick={onAddPost} disabled={isPending}>
             {isEdit && !wasDraft ? '수정' : '발행'}
           </Button>
         </ButtonWrapper>
@@ -248,38 +227,61 @@ const Root = styled.div({
 });
 
 const WriteForm = styled.form({
-  padding: '3rem',
+  display: 'flex',
+  flex: '1 1 0%',
+  flexDirection: 'column',
+  minHeight: 0,
+  padding: '3rem 3rem 1rem',
   boxSizing: 'border-box',
+
+  [MediaQuery[T.Device.MOBILE]]: {
+    padding: '1.5rem 1rem .5rem',
+  },
 });
 
 const WriteFooter = styled.div({
   display: 'flex',
+  flexShrink: 0,
   justifyContent: 'space-between',
   alignItems: 'center',
+  gap: '.5rem',
   boxSizing: 'border-box',
-  paddingLeft: '1rem',
-  paddingRight: '1rem',
-  height: '4rem',
-  width: '100%',
-  boxShadow: 'rgb(0 0 0 / 10%) 0 0 8px',
+  padding: '.75rem 1rem',
+  borderTop: `1px solid ${dsPalette.surface.toString()}`,
+
+  [MediaQuery[T.Device.MOBILE]]: {
+    flexWrap: 'wrap',
+
+    '& button': {
+      padding: '0 1rem',
+    },
+  },
 });
 
 const ErrorMessage = styled.div({
   flex: '1 1 0%',
-  margin: '0 1rem',
-  color: dsPalette.themeError.toString(),
+  margin: '0 .5rem',
+  color: dsPalette.themeDanger.toString(),
   fontSize: '.875rem',
+  lineHeight: 1.5,
   wordBreak: 'keep-all',
+
+  [MediaQuery[T.Device.MOBILE]]: {
+    order: -1,
+    flexBasis: '100%',
+    margin: 0,
+  },
 });
 
 const ButtonWrapper = styled.div({
   display: 'flex',
+  gap: '.5rem',
 });
 
 const TagForm = styled.div({
   display: 'flex',
   alignItems: 'center',
-  borderRadius: '4px',
+  flexShrink: 0,
   margin: '.75rem 0',
 });
 
@@ -292,7 +294,7 @@ const TagWrapper = styled.div({
 
 const Tag = styled.div({
   marginBottom: '.875rem',
-  background: dsPalette.tag.background.toString(),
+  background: dsPalette.surface.toString(),
   paddingLeft: '1rem',
   paddingRight: '1rem',
   height: '2rem',
@@ -306,12 +308,6 @@ const Tag = styled.div({
   fontSize: '1rem',
   cursor: 'pointer',
 });
-
-const buttonStyles: CSSProperties = {
-  height: '2.5rem',
-  fontSize: '1rem',
-  padding: '0 1.25rem',
-};
 
 const inputStyles: CSSProperties = {
   padding: 0,

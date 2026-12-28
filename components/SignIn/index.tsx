@@ -7,9 +7,9 @@ import { useRouter } from 'next/router';
 import axios, { AxiosError } from 'axios';
 
 import dsPalette from '@constants/ds-palette';
-import { LoadingButton } from '@atoms/Button';
+import Button from '@atoms/Button';
+import FormCard, { FormFields, FormTitle } from '@atoms/FormCard';
 import TextField from '@atoms/TextField';
-import { MediaQuery } from '@constants/styles';
 import * as T from '@types';
 import { Page } from '@utilities/route';
 
@@ -77,90 +77,45 @@ const SignIn = () => {
   };
 
   const errorMessage = form.errorMessage ? (
-    <ErrorDescription>{form.errorMessage}</ErrorDescription>
+    <ErrorDescription role="alert">{form.errorMessage}</ErrorDescription>
   ) : null;
 
   return (
-    <Root>
-      <Inner>
-        <Title>로그인</Title>
-        <Wrapper>
-          <TextField
-            label="이메일 주소"
-            variant="standard"
-            name="email"
-            onChange={form.onChange}
-            value={form.values.email}
-            error={Boolean(form.errorMessage)}
-            onKeyPress={onEnter}
-          />
-          <TextField
-            type="password"
-            label="비밀번호"
-            variant="standard"
-            name="password"
-            onChange={form.onChange}
-            value={form.values.password}
-            error={Boolean(form.errorMessage)}
-            onKeyPress={onEnter}
-          />
-        </Wrapper>
-        {errorMessage}
-        <SignInButton
-          variant="contained"
-          loading={mutation.isPending}
-          disabled={!isAvailable}
-          onClick={onSignIn}
-        >
-          로그인
-        </SignInButton>
-        <SignUp href={Page.SIGN_UP}>회원가입</SignUp>
-      </Inner>
-    </Root>
+    <FormCard>
+      <FormTitle>로그인</FormTitle>
+      <FormFields>
+        <TextField
+          label="이메일 주소"
+          name="email"
+          onChange={form.onChange}
+          value={form.values.email}
+          error={Boolean(form.errorMessage)}
+          onKeyPress={onEnter}
+        />
+        <TextField
+          type="password"
+          label="비밀번호"
+          name="password"
+          onChange={form.onChange}
+          value={form.values.password}
+          error={Boolean(form.errorMessage)}
+          onKeyPress={onEnter}
+        />
+      </FormFields>
+      {errorMessage}
+      <Button
+        size="large"
+        fullWidth
+        loading={mutation.isPending}
+        disabled={!isAvailable}
+        onClick={onSignIn}
+      >
+        로그인
+      </Button>
+      <SignUp href={Page.SIGN_UP}>회원가입</SignUp>
+    </FormCard>
   );
 };
-
-const Root = styled.div({
-  display: 'flex',
-  width: '450px',
-  marginTop: '3.5rem',
-  flexDirection: 'column',
-  borderRadius: '1rem',
-  background: dsPalette.themeWhite.toString(),
-  boxShadow: 'rgb(0 0 0 / 4%) 0 4px 16px 0',
-
-  [MediaQuery[T.Device.TABLET]]: {
-    marginTop: '1rem',
-    width: '100%',
-  },
-});
-
-const Inner = styled.div({
-  padding: '3rem',
-
-  [MediaQuery[T.Device.TABLET]]: {
-    padding: '2rem',
-  },
-});
-
-const Title = styled.h1({
-  marginBottom: '1rem',
-  textAlign: 'center',
-});
-
-const Wrapper = styled.div({
-  '& > div': {
-    marginBottom: '20px',
-  },
-});
-
-const SignInButton = styled(LoadingButton)({
-  width: '100%',
-  fontSize: '.9rem',
-  '&&&': {
-    padding: '.9rem',
-  },
-});
 
 const SignLink = styled(Link)({
   textDecorationLine: 'none',
@@ -179,9 +134,9 @@ const SignUp = styled(SignLink)({
 });
 
 const ErrorDescription = styled.div({
-  color: dsPalette.themeError.toString(),
+  color: dsPalette.themeDanger.toString(),
   lineHeight: 1.5,
-  fontSize: '.8rem',
+  fontSize: '.875rem',
   marginBottom: '1rem',
   wordBreak: 'keep-all',
 });

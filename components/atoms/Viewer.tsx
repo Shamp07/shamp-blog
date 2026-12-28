@@ -6,7 +6,7 @@ import remarkBreaks from 'remark-breaks';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 
 import dsPalette from '@constants/ds-palette';
-import { MediaQuery } from '@constants/styles';
+import { MediaQuery, Radius } from '@constants/styles';
 import * as T from '@types';
 import { FontFamily } from '@constants/styles/fonts';
 
@@ -66,7 +66,8 @@ const Root = styled.div({
   blockquote: {
     margin: '2rem 0',
     borderLeft: `4px solid ${dsPalette.themePrimary.toString()}`,
-    padding: '1rem 1rem 1rem 2rem',
+    padding: '1rem 1rem 1rem 1.5rem',
+    borderRadius: '.25rem .75rem .75rem .25rem',
     background: dsPalette.write.blockquoteBackground.toString(),
     '& > p': {
       color: dsPalette.typePrimary.toString(),
@@ -148,7 +149,9 @@ const Root = styled.div({
     margin: '1em 0',
     fontSize: '14px',
     '& > div': {
-      borderRadius: '4px',
+      borderRadius: Radius.SMALL,
+      // 하이라이터가 인라인 스타일로 넣는 베이지색을 덮어쓴다.
+      background: `${dsPalette.write.codeBackground.toString()} !important`,
       '& > code > span': {
         fontFamily: FontFamily.JETBRAINS_MONO,
         background: 'transparent !important',
@@ -158,7 +161,7 @@ const Root = styled.div({
 
   '& > p > code': {
     color: dsPalette.typePrimary.toString(),
-    borderRadius: '3px',
+    borderRadius: '.375rem',
     fontSize: '85%',
     background: 'rgba(27, 31, 35, 0.05)',
     padding: '.2em .4em',
@@ -175,25 +178,25 @@ const Root = styled.div({
   '& > table': {
     minWidth: '40%',
     maxWidth: '100%',
-    border: `1px solid ${dsPalette.typePrimary.toString()}`,
-    borderCollapse: 'collapse',
+    border: `1px solid ${dsPalette.border.toString()}`,
+    borderCollapse: 'separate',
+    borderSpacing: 0,
+    borderRadius: Radius.SMALL,
+    overflow: 'hidden',
     fontSize: '.875rem',
     '& tr': {
       '& > th, & > td': {
         wordBreak: 'break-word',
-        padding: '.5rem',
+        padding: '.625rem 1rem',
+      },
+      '& > td': {
+        borderTop: `1px solid ${dsPalette.border.toString()}`,
       },
       '& > td + td, & > th + th': {
-        borderLeft: '1px solid rgb(73, 80, 87)',
+        borderLeft: `1px solid ${dsPalette.border.toString()}`,
       },
       '& > th': {
-        borderBottom: `4px solid ${dsPalette.typePrimary.toString()}`,
-      },
-      '&:nth-of-type(2n+1)': {
-        background: dsPalette.themeWhite.toString(),
-      },
-      '&:nth-of-type(2n)': {
-        background: dsPalette.write.table.secondRowBackground.toString(),
+        background: dsPalette.surface.toString(),
       },
     },
   },

@@ -1,4 +1,4 @@
-import React, { ChangeEvent, CSSProperties, useEffect } from 'react';
+import React, { ChangeEvent, useEffect } from 'react';
 import { observer, useLocalObservable } from 'mobx-react-lite';
 import { useMutation } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
@@ -6,6 +6,7 @@ import axios, { AxiosError } from 'axios';
 import TextField from '@atoms/TextField';
 import styled from '@emotion/styled';
 import Button from '@atoms/Button';
+import { FormFields, FormTitle } from '@atoms/FormCard';
 import dsPalette from '@constants/ds-palette';
 import * as T from '@types';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -90,7 +91,7 @@ const EmailVerify = ({ email, signUpToken, next }: Props) => {
     sendCode(email);
   }, [sendCode, email]);
 
-  const isAvailable = /^\d{6}$/.test(form.values.code) && !verifyMutation.isPending;
+  const isAvailable = /^\d{6}$/.test(form.values.code);
 
   const onVerify = () => {
     if (isAvailable) verifyMutation.mutate();
@@ -110,23 +111,23 @@ const EmailVerify = ({ email, signUpToken, next }: Props) => {
 
   return (
     <div>
-      <Title>이메일 인증</Title>
+      <FormTitle>이메일 인증</FormTitle>
       <Description>이메일로 발송된 인증번호를 10분 안에 입력해주세요.</Description>
-      <Wrapper>
+      <FormFields>
         <TextField
           label="인증번호"
-          variant="standard"
           onChange={form.onChange}
           value={form.values.code}
           helperText={form.errorMessage || '이메일로 발송된 인증번호를 입력해주세요.'}
           error={Boolean(form.errorMessage)}
           maxLength={6}
         />
-      </Wrapper>
+      </FormFields>
       <Button
-        customStyles={signUpButtonStyles}
-        variant="contained"
+        size="large"
+        fullWidth
         disabled={!isAvailable}
+        loading={verifyMutation.isPending}
         onClick={onVerify}
       >
         인증하기
@@ -138,20 +139,11 @@ const EmailVerify = ({ email, signUpToken, next }: Props) => {
   );
 };
 
-const Title = styled.h1({
-  marginBottom: '1rem',
-  textAlign: 'center',
-});
-
-const Wrapper = styled.div({
-  '& > div': {
-    marginBottom: '20px',
-  },
-});
-
 const Description = styled.div({
-  fontSize: '.875rem',
-  marginBottom: '20px',
+  marginBottom: '1.5rem',
+  lineHeight: 1.6,
+  textAlign: 'center',
+  wordBreak: 'keep-all',
 });
 
 const ResendButton = styled.button({
@@ -172,11 +164,5 @@ const ProgressWrapper = styled.div({
   display: 'flex',
   justifyContent: 'center',
 });
-
-const signUpButtonStyles: CSSProperties = {
-  width: '100%',
-  fontSize: '.9rem',
-  padding: '.9rem',
-};
 
 export default observer(EmailVerify);

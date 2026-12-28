@@ -1,10 +1,7 @@
 import React from 'react';
 import { observer, useLocalObservable } from 'mobx-react-lite';
 
-import styled from '@emotion/styled';
-import dsPalette from '@constants/ds-palette';
-import { MediaQuery } from '@constants/styles';
-import * as T from '@types';
+import FormCard from '@atoms/FormCard';
 import Form from './Form';
 import EmailVerify from './EmailVerify';
 import Done from './Done';
@@ -46,30 +43,7 @@ const SignUp = () => {
     [Page.DONE]: <Done />,
   };
 
-  return (
-    <Root>
-      <Inner>{pages[page.current]}</Inner>
-    </Root>
-  );
+  return <FormCard>{pages[page.current]}</FormCard>;
 };
-
-const Root = styled.div({
-  display: 'flex',
-  width: '450px',
-  flexDirection: 'column',
-  borderRadius: '1rem',
-  background: dsPalette.themeWhite.toString(),
-  boxShadow: 'rgb(0 0 0 / 4%) 0 4px 16px 0',
-  marginTop: '3.5rem',
-
-  [MediaQuery[T.Device.TABLET]]: {
-    width: '100%',
-    marginTop: '1rem',
-  },
-});
-
-const Inner = styled.div({
-  padding: '3rem',
-});
 
 export default observer(SignUp);

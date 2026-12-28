@@ -105,6 +105,9 @@ const WrappedEditor = ({ onUploadImg, ...props }: Props) => {
 };
 
 const Root = styled.div({
+  flex: '1 1 0%',
+  minHeight: 0,
+
   '&&& .md-editor': {
     '--md-color': dsPalette.typePrimary.toString(),
     '--md-scrollbar-bg-color': 'transparent',
@@ -125,6 +128,7 @@ const Root = styled.div({
 
   '&&& .md-editor-toolbar-item': {
     padding: '.25rem',
+    borderRadius: '.5rem',
   },
 
   '&&& .md-editor-toolbar svg': {

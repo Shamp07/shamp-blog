@@ -4,7 +4,7 @@ import styled from '@emotion/styled';
 
 import dsPalette from '@constants/ds-palette';
 import * as T from '@types';
-import { MediaQuery } from '@constants/styles';
+import { MediaQuery, Radius, Shadow } from '@constants/styles';
 import { getPostPath, Page } from '@utilities/route';
 import { formatRelative } from '@utilities/date';
 
@@ -46,14 +46,15 @@ const Root = styled.div({
   justifyContent: 'space-between',
   width: '20rem',
   backgroundColor: dsPalette.themeWhite.toString(),
-  borderRadius: '4px',
+  borderRadius: Radius.LARGE,
+  boxShadow: Shadow.CARD,
   margin: '1rem',
   overflow: 'hidden',
   transition: 'box-shadow 0.25s ease-in 0s, transform 0.25s ease-in 0s',
 
   '&:hover': {
     transform: 'translateY(-8px)',
-    boxShadow: 'rgb(0 0 0 / 8%) 0 12px 20px 0',
+    boxShadow: Shadow.FLOATING,
   },
 
   [MediaQuery[T.Device.TABLET]]: {
@@ -61,7 +62,7 @@ const Root = styled.div({
 
     '&:hover': {
       transform: 'none',
-      boxShadow: 'rgb(0 0 0 / 8%) 0 12px 20px 0',
+      boxShadow: Shadow.FLOATING,
     },
   },
 
@@ -92,8 +93,9 @@ const Thumbnail = styled.img({
 });
 
 const Title = styled.h4({
-  fontSize: '1rem',
-  margin: '0 0 .25rem',
+  fontSize: '1.125rem',
+  fontWeight: 700,
+  margin: '0 0 .5rem',
   lineHeight: 1.5,
   wordBreak: 'break-word',
   textOverflow: 'ellipsis',
@@ -102,13 +104,14 @@ const Title = styled.h4({
 });
 
 const Inner = styled.div({
-  padding: '1rem',
+  padding: '1.25rem 1.25rem .5rem',
 });
 
 const Content = styled.p({
   fontSize: '.875rem',
-  margin: '0 0 1.5rem',
-  height: '5.4rem',
+  margin: 0,
+  height: '5.25rem',
+  color: dsPalette.typeSecond.toString(),
   wordBreak: 'break-word',
   overflowWrap: 'break-word',
   overflow: 'hidden',
@@ -126,12 +129,18 @@ const Section = styled(Link)({
   lineHeight: 1.5,
   flex: '1 1 0%',
   flexDirection: 'column',
+
+  '&:focus-visible': {
+    borderRadius: Radius.LARGE,
+    outline: `2px solid ${dsPalette.themePrimary.toString()}`,
+    outlineOffset: '-2px',
+  },
 });
 
 const Footer = styled.div({
   display: 'flex',
   justifyContent: 'space-between',
-  padding: '0.625rem 1rem',
+  padding: '.5rem 1.25rem 1.25rem',
   color: dsPalette.typeSecond.toString(),
   fontSize: '.75rem',
 });

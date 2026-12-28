@@ -54,7 +54,7 @@ const Home = ({ firstPage, status }: Props) => {
   const more = isFetchNextPageError ? (
     <>
       <span>글을 더 불러오지 못했습니다.</span>
-      <Button variant="outlined" size="small" onClick={onRetry}>
+      <Button variant="secondary" size="small" onClick={onRetry}>
         다시 시도
       </Button>
     </>
