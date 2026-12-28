@@ -1,7 +1,5 @@
 import React from 'react';
-import {
-  Html, Head, Main, NextScript,
-} from 'next/document';
+import { Html, Head, Main, NextScript } from 'next/document';
 
 const { GOOGLE_ANALYTICS_TRACKING_ID } = process.env;
 
@@ -29,9 +27,7 @@ const Document = () => {
 
   return (
     <Html>
-      <Head>
-        {gaScripts}
-      </Head>
+      <Head>{gaScripts}</Head>
       <body>
         <Main />
         <NextScript />

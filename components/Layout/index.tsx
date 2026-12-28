@@ -21,9 +21,7 @@ const Layout = ({ children }: Props) => (
     <Global styles={globalStyle} />
     <Popup />
     <Header />
-    <Content>
-      {children}
-    </Content>
+    <Content>{children}</Content>
     <NextNprogress
       color={dsPalette.themePrimary.toString()}
       startPosition={0.3}
@@ -49,7 +47,8 @@ const globalStyle = css({
   },
 
   body: {
-    fontFamily: '-apple-system, BlinkMacSystemFont, Helvetica Neue, Apple SD Gothic Neo, Malgun Gothic, 맑은 고딕, 나눔고딕, Nanum Gothic, Noto Sans KR, Noto Sans CJK KR, arial, 돋움, Dotum, Tahoma, Geneva, sans-serif',
+    fontFamily:
+      '-apple-system, BlinkMacSystemFont, Helvetica Neue, Apple SD Gothic Neo, Malgun Gothic, 맑은 고딕, 나눔고딕, Nanum Gothic, Noto Sans KR, Noto Sans CJK KR, arial, 돋움, Dotum, Tahoma, Geneva, sans-serif',
     WebkitFontSmoothing: 'antialiased',
     color: dsPalette.typePrimary.toString(),
     minWidth: '157px',
@@ -60,7 +59,6 @@ const globalStyle = css({
   'a, span, div': {
     webkitTapHighlightColor: 'transparent',
   },
-
 });
 
 export default Layout;

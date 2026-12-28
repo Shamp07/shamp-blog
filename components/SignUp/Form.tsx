@@ -50,9 +50,7 @@ const Form = ({ setEmail, next }: Props) => {
       };
     },
     onValidation() {
-      const {
-        email, name, password, passwordCheck,
-      } = this.values;
+      const { email, name, password, passwordCheck } = this.values;
 
       this.errors = INITIAL_ERRORS;
 
@@ -162,9 +160,10 @@ const Form = ({ setEmail, next }: Props) => {
         <ul>
           <li>비밀번호는 단방향 암호화되어 블로그 주인조차 알 방법이 없습니다.</li>
           <li>
-            블로그는
-            {' '}
-            <GithubLink href="https://github.com/Shamp07/shamp-blog" target="_blank">오픈 소스</GithubLink>
+            블로그는{' '}
+            <GithubLink href="https://github.com/Shamp07/shamp-blog" target="_blank">
+              오픈 소스
+            </GithubLink>
             로 공개되어있습니다.
           </li>
         </ul>

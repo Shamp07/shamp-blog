@@ -26,9 +26,7 @@ const handler = async (request: T.NextApiRequestToken, response: NextApiResponse
 };
 
 const addPost = async (request: NextApiRequest, response: NextApiResponse) => {
-  const {
-    title, tags, content, isDraft,
-  } = request.body;
+  const { title, tags, content, isDraft } = request.body;
 
   const now = new Date().toISOString();
 
@@ -74,9 +72,7 @@ const getPost = async (request: NextApiRequest, response: NextApiResponse) => {
 };
 
 const updatePost = async (request: NextApiRequest, response: NextApiResponse) => {
-  const {
-    id, tags, title, content, isDraft,
-  } = request.body;
+  const { id, tags, title, content, isDraft } = request.body;
 
   const now = new Date().toISOString();
   const thumbnail = getImagePath(content);
@@ -128,9 +124,9 @@ const updatePost = async (request: NextApiRequest, response: NextApiResponse) =>
     await database.update({
       TableName: POST_TABLE,
       Key: { id },
-      UpdateExpression:
-        `SET ${sets.join(', ')}${
-          removes.length ? ` REMOVE ${removes.join(', ')}` : ''}`,
+      UpdateExpression: `SET ${sets.join(', ')}${
+        removes.length ? ` REMOVE ${removes.join(', ')}` : ''
+      }`,
       ConditionExpression: 'attribute_exists(id)',
       ExpressionAttributeNames: names,
       ExpressionAttributeValues: values,

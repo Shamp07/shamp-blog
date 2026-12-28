@@ -15,11 +15,15 @@ const handler = async (request: T.NextApiRequestToken, response: NextApiResponse
 };
 
 const addUser = async (
-  request: T.NextApiRequestToken, response: NextApiResponse<T.SignUpErrorResponse>,
+  request: T.NextApiRequestToken,
+  response: NextApiResponse<T.SignUpErrorResponse>,
 ) => {
   const { email, name, password } = request.body;
-  const salt = String(Math.round((new Date().valueOf() * Math.random())));
-  const hashPassword = crypto.createHash('sha512').update(password + salt).digest('hex');
+  const salt = String(Math.round(new Date().valueOf() * Math.random()));
+  const hashPassword = crypto
+    .createHash('sha512')
+    .update(password + salt)
+    .digest('hex');
 
   const existingEmail = await database.get<Pick<T.UserItem, 'userId'>>({
     TableName: USER_TABLE,
@@ -35,7 +39,8 @@ const addUser = async (
     });
 
     if (!existingUser) return response.status(500).json({ code: 'USER_DATA_INCONSISTENT' });
-    if (existingUser.userStatus !== T.USER_STATUS.UNVERIFIED) return response.status(409).json({ code: 'EMAIL_DUPLICATED' });
+    if (existingUser.userStatus !== T.USER_STATUS.UNVERIFIED)
+      return response.status(409).json({ code: 'EMAIL_DUPLICATED' });
 
     await database.update({
       TableName: USER_TABLE,

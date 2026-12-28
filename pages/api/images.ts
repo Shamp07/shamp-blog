@@ -28,10 +28,9 @@ const handler = nextConnect<NextApiRequest, NextApiResponse>({
   onNoMatch(req, res) {
     res.status(405).json({ error: `Method '${req.method}' Not Allowed` });
   },
-})
-  .post(upload.single('image'), (req, res) => {
-    res.status(200).json(`${process.env.IMAGE_BASE_URL}/${req.file.key}`);
-  });
+}).post(upload.single('image'), (req, res) => {
+  res.status(200).json(`${process.env.IMAGE_BASE_URL}/${req.file.key}`);
+});
 
 export const config = {
   api: {

@@ -44,9 +44,7 @@ const SignUp = () => {
 
   return (
     <Root>
-      <Inner>
-        {pages[page.current]}
-      </Inner>
+      <Inner>{pages[page.current]}</Inner>
     </Root>
   );
 };

@@ -94,8 +94,7 @@ const handler = async (request: NextApiRequest, response: NextApiResponse) => {
   return response.status(204).end();
 };
 
-const generateRandom = (min: number, max: number) => (
-  Math.floor(Math.random() * (max - min + 1)) + min
-);
+const generateRandom = (min: number, max: number) =>
+  Math.floor(Math.random() * (max - min + 1)) + min;
 
 export default handler;

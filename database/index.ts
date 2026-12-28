@@ -1,10 +1,16 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import {
-  DynamoDBDocumentClient, GetCommand, GetCommandInput,
+  DynamoDBDocumentClient,
+  GetCommand,
+  GetCommandInput,
   PutCommand,
   PutCommandInput,
-  QueryCommand, QueryCommandInput, TransactWriteCommand,
-  TransactWriteCommandInput, UpdateCommand, UpdateCommandInput,
+  QueryCommand,
+  QueryCommandInput,
+  TransactWriteCommand,
+  TransactWriteCommandInput,
+  UpdateCommand,
+  UpdateCommandInput,
 } from '@aws-sdk/lib-dynamodb';
 import awsCredentials from './credentials';
 
@@ -15,9 +21,7 @@ const docClient = DynamoDBDocumentClient.from(client, {
 });
 
 export async function query<T>(input: QueryCommandInput) {
-  const { Items = [], LastEvaluatedKey } = await docClient.send(
-    new QueryCommand(input),
-  );
+  const { Items = [], LastEvaluatedKey } = await docClient.send(new QueryCommand(input));
   return { items: Items as T[], lastKey: LastEvaluatedKey };
 }
 

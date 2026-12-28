@@ -3,9 +3,7 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import cors from '@middleware/cors';
 import * as T from '@types';
 
-const handler = async (
-  request: NextApiRequest, response: NextApiResponse,
-) => {
+const handler = async (request: NextApiRequest, response: NextApiResponse) => {
   await cors(request, response);
   if (request.method === T.RequestMethod.POST) {
     await signOut(request, response);
@@ -13,7 +11,8 @@ const handler = async (
 };
 
 const signOut = async (
-  request: NextApiRequest, response: NextApiResponse<T.SignInErrorResponse>,
+  request: NextApiRequest,
+  response: NextApiResponse<T.SignInErrorResponse>,
 ) => {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
   response.setHeader('Set-Cookie', `token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);

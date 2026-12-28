@@ -14,7 +14,8 @@ const handler = async (request: NextApiRequest, response: NextApiResponse) => {
 };
 
 const verifyUser = async (
-  request: NextApiRequest, response: NextApiResponse<T.VerifiactionErrorResponse>,
+  request: NextApiRequest,
+  response: NextApiResponse<T.VerifiactionErrorResponse>,
 ) => {
   const { email, code } = request.body;
 
@@ -34,7 +35,8 @@ const verifyUser = async (
 
   if (!existingUser) return response.status(500).json({ code: 'USER_DATA_INCONSISTENT' });
 
-  if (existingUser.verificationCode !== code) return response.status(400).json({ code: 'VERIFICATION_CODE_MISMATCH' });
+  if (existingUser.verificationCode !== code)
+    return response.status(400).json({ code: 'VERIFICATION_CODE_MISMATCH' });
 
   await database.update({
     TableName: USER_TABLE,

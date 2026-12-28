@@ -53,7 +53,12 @@ type SignUpErrorCode = 'EMAIL_DUPLICATED' | UserDataInconsistent;
 
 type VerificationErrorCode = 'VERIFICATION_CODE_MISMATCH' | UserNotFound | UserDataInconsistent;
 
-type SignInErrorCode = UserNotFound | InvaildCredentials | UserDataInconsistent | 'ACCOUNT_DELETED' | 'EMAIL_NOT_VERIFIED';
+type SignInErrorCode =
+  | UserNotFound
+  | InvaildCredentials
+  | UserDataInconsistent
+  | 'ACCOUNT_DELETED'
+  | 'EMAIL_NOT_VERIFIED';
 
 type ErrorResponse<T> = {
   code: T;
@@ -102,7 +107,10 @@ export const POST_STATUS = {
 
 export type PostStatus = (typeof POST_STATUS)[keyof typeof POST_STATUS];
 
-export type PostSummary = Pick<Post, 'id' | 'tags' | 'title' | 'slug' | 'summary' | 'thumbnail' | 'publishedAt' | 'editedAt'>;
+export type PostSummary = Pick<
+  Post,
+  'id' | 'tags' | 'title' | 'slug' | 'summary' | 'thumbnail' | 'publishedAt' | 'editedAt'
+>;
 
 export type EditPost = Pick<Post, 'id' | 'tags' | 'title' | 'content' | 'postStatus'>;
 

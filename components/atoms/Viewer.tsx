@@ -19,27 +19,16 @@ const Viewer = ({ content }: Props) => (
     <ReactMarkdown
       remarkPlugins={[remarkGfm, remarkBreaks]}
       components={{
-        code({
-          node, inline, className, children,
-          ...props
-        }) {
+        code({ node, inline, className, children, ...props }) {
           const match = /language-(\w+)/.exec(className || '');
 
           const highlighter = (
-            <SyntaxHighlighter
-              language={match?.[1]}
-              PreTag="div"
-              {...props}
-            >
+            <SyntaxHighlighter language={match?.[1]} PreTag="div" {...props}>
               {String(children).replace(/\n$/, '')}
             </SyntaxHighlighter>
           );
 
-          const code = (
-            <code>
-              {children}
-            </code>
-          );
+          const code = <code>{children}</code>;
 
           return !inline ? highlighter : code;
         },

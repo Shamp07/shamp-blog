@@ -21,8 +21,12 @@ const ConfirmPopup = () => {
       <div>{description}</div>
       <Footer>
         <span>
-          <Button variant="outlined" onClick={onClose}>취소</Button>
-          <Button variant="contained" color="primary" onClick={onConfirm}>확인</Button>
+          <Button variant="outlined" onClick={onClose}>
+            취소
+          </Button>
+          <Button variant="contained" color="primary" onClick={onConfirm}>
+            확인
+          </Button>
         </span>
       </Footer>
     </Modal>

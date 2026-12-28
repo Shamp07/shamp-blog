@@ -42,10 +42,10 @@ const clearCookie = (response: NextApiResponse) => {
   response.setHeader('Set-Cookie', `token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
 };
 
-export const toUser = ({
-  id, name, role,
-}: T.UserItem): T.User => ({
-  id, name, role,
+export const toUser = ({ id, name, role }: T.UserItem): T.User => ({
+  id,
+  name,
+  role,
 });
 
 export default handler;

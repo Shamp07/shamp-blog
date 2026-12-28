@@ -38,10 +38,7 @@ const Article = ({ post }: Props) => {
 
   if (!post) return <NotExist />;
 
-  const {
-    id, title, content, publishedAt, editedAt,
-    tags, summary, thumbnail,
-  } = post;
+  const { id, title, content, publishedAt, editedAt, tags, summary, thumbnail } = post;
 
   const onEdit = () => {
     router.push(`${Page.WRITE}/${id}`);
@@ -90,7 +87,10 @@ const Article = ({ post }: Props) => {
         <meta property="og:type" content="article" key="og-type" />
         {thumbnail && <meta property="og:image" content={thumbnail} key="og-image" />}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap"
+          rel="stylesheet"
+        />
       </Head>
       <Container>
         <HeadWrapper>
@@ -99,9 +99,7 @@ const Article = ({ post }: Props) => {
             <span>{formatRelative(editedAt || publishedAt)}</span>
             {options}
           </DetailWrapper>
-          <TagWrapper>
-            {tagList}
-          </TagWrapper>
+          <TagWrapper>{tagList}</TagWrapper>
         </HeadWrapper>
         <Content>
           <Viewer content={content} />

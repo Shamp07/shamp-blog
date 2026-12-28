@@ -30,10 +30,7 @@ const TextField = ({
   customStyles,
   maxLength,
 }: Props) => (
-  <Root
-    borderless={borderless}
-    customStyles={customStyles}
-  >
+  <Root borderless={borderless} customStyles={customStyles}>
     <Field
       type={type}
       label={label}
@@ -70,11 +67,13 @@ const Root = styled.div<RootProps>(({ borderless, customStyles }) => ({
     fontSize: '.8rem',
   },
 
-  ...(borderless ? ({
-    '& fieldset': {
-      border: 0,
-    },
-  }) : null),
+  ...(borderless
+    ? {
+        '& fieldset': {
+          border: 0,
+        },
+      }
+    : null),
 
   '& .MuiTextField-root input': {
     ...customStyles,

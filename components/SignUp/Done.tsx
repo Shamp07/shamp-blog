@@ -17,10 +17,7 @@ const Done = () => (
     </Description>
     <Link href={Page.SIGN_IN} passHref>
       <SignInLink>
-        <Button
-          customStyles={signInButtonStyles}
-          variant="contained"
-        >
+        <Button customStyles={signInButtonStyles} variant="contained">
           로그인하러 가기
         </Button>
       </SignInLink>

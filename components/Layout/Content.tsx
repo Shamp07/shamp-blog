@@ -9,11 +9,7 @@ interface Props {
   children: ReactNode;
 }
 
-const Content = ({ children }: Props) => (
-  <CenterContent>
-    {children}
-  </CenterContent>
-);
+const Content = ({ children }: Props) => <CenterContent>{children}</CenterContent>;
 
 const CenterContent = styled.div({
   display: 'flex',

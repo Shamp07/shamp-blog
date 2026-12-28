@@ -13,11 +13,7 @@ const Menu = () => {
 
   const userMenu = data ? <Authed /> : <Unauthed />;
 
-  return (
-    <Root>
-      {userMenu}
-    </Root>
-  );
+  return <Root>{userMenu}</Root>;
 };
 
 const Root = styled.div({

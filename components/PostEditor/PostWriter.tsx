@@ -1,6 +1,4 @@
-import React, {
-  ChangeEvent, CSSProperties, KeyboardEvent, MouseEvent, useEffect,
-} from 'react';
+import React, { ChangeEvent, CSSProperties, KeyboardEvent, MouseEvent, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { observer, useLocalObservable } from 'mobx-react-lite';
 import { useMutation, useQueryClient } from 'react-query';
@@ -57,13 +55,17 @@ const PostWriter = ({
   const isEdit = router.query.id && typeof router.query.id === 'string';
   const wasDraft = postData?.postStatus === T.POST_STATUS.DRAFT;
 
-  const mutation = useMutation<void, AxiosError, WriteMutationVariables>((data) => axios.post('/api/posts', data));
+  const mutation = useMutation<void, AxiosError, WriteMutationVariables>((data) =>
+    axios.post('/api/posts', data),
+  );
   const putMutation = useMutation<void, AxiosError, WriteMutationVariables>(async (data) => {
     await axios.put('/api/posts', data);
 
     queryClient.invalidateQueries({ queryKey: ['posts', data.id] });
   });
-  const deleteMutation = useMutation<void, AxiosError, T.Post['id']>((id) => axios.delete('/api/posts', { params: { id } }));
+  const deleteMutation = useMutation<void, AxiosError, T.Post['id']>((id) =>
+    axios.delete('/api/posts', { params: { id } }),
+  );
 
   useEffect(() => {
     if (mutation.isSuccess || putMutation.isSuccess || deleteMutation.isSuccess) {
@@ -83,7 +85,10 @@ const PostWriter = ({
     state.setDraft(isDraft);
 
     const data = {
-      title, content, isDraft, tags,
+      title,
+      content,
+      isDraft,
+      tags,
     };
 
     if (router.query.id && typeof router.query.id === 'string') {
@@ -136,7 +141,11 @@ const PostWriter = ({
         />
         <TagForm>
           <TagWrapper>
-            {tags.map((value) => <Tag key={value} onClick={onDelete}>{value}</Tag>)}
+            {tags.map((value) => (
+              <Tag key={value} onClick={onDelete}>
+                {value}
+              </Tag>
+            ))}
             <TextField
               variant="outlined"
               name="tag"
@@ -152,12 +161,7 @@ const PostWriter = ({
         {content !== null && <Editor content={content} onChange={onChangeContent} />}
       </WriteForm>
       <WriteFooter>
-        <Button
-          size="small"
-          variant="outlined"
-          customStyles={buttonStyles}
-          onClick={moveToHome}
-        >
+        <Button size="small" variant="outlined" customStyles={buttonStyles} onClick={moveToHome}>
           나가기
         </Button>
         <ButtonWrapper>

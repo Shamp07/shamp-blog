@@ -9,10 +9,15 @@ type TokenHandler = (request: T.NextApiRequestToken, response: NextApiResponse) 
 
 type AuthResult =
   | { ok: true; token: T.AuthToken }
-  | { ok: false; status: 401 | 403 | 500; reason: 'NO_TOKEN' | 'INVALID_TOKEN' | 'FORBIDDEN' | 'INTERNAL_ERROR' };
+  | {
+      ok: false;
+      status: 401 | 403 | 500;
+      reason: 'NO_TOKEN' | 'INVALID_TOKEN' | 'FORBIDDEN' | 'INTERNAL_ERROR';
+    };
 
 export const authenticate = async (
-  token: string | undefined, role: T.UserRole,
+  token: string | undefined,
+  role: T.UserRole,
 ): Promise<AuthResult> => {
   if (!token) return { ok: false, status: 401, reason: 'NO_TOKEN' };
 
@@ -40,14 +45,14 @@ export const authenticate = async (
   return { ok: true, token: decoded };
 };
 
-export const authMiddleware = (handler: TokenHandler, role: T.UserRole) => async (
-  request: T.NextApiRequestToken, response: NextApiResponse,
-) => {
-  const result = await authenticate(request.cookies.token, role);
-  if (!result.ok) return response.status(result.status).end();
+export const authMiddleware =
+  (handler: TokenHandler, role: T.UserRole) =>
+  async (request: T.NextApiRequestToken, response: NextApiResponse) => {
+    const result = await authenticate(request.cookies.token, role);
+    if (!result.ok) return response.status(result.status).end();
 
-  request.decodedToken = result.token;
-  return handler(request, response);
-};
+    request.decodedToken = result.token;
+    return handler(request, response);
+  };
 
 export default authMiddleware;

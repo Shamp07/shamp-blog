@@ -10,6 +10,9 @@ export const formatRelative = (iso: string, now = Date.now()) => {
   if (sec < 86400 * 100) return rtf.format(-Math.floor(sec / 86400), 'day');
 
   return new Intl.DateTimeFormat('ko-KR', {
-    year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'Asia/Seoul',
   }).format(date);
 };

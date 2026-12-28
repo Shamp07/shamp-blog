@@ -12,6 +12,4 @@ const useSignOut = () => {
   });
 };
 
-export {
-  useSignOut,
-};
+export { useSignOut };

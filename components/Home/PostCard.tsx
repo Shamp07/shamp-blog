@@ -14,10 +14,7 @@ interface Props {
 }
 
 const PostCard = ({ post, isDraft }: Props) => {
-  const {
-    id, title, slug, publishedAt, updatedAt,
-    summary, thumbnail,
-  } = post;
+  const { id, title, slug, publishedAt, updatedAt, summary, thumbnail } = post;
 
   const thumbnailImage = thumbnail ? (
     <ImageWrapper>
@@ -39,9 +36,7 @@ const PostCard = ({ post, isDraft }: Props) => {
         </Section>
       </Link>
       <Footer>
-        <div>
-          {formatRelative(updatedAt || publishedAt)}
-        </div>
+        <div>{formatRelative(updatedAt || publishedAt)}</div>
       </Footer>
     </Root>
   );

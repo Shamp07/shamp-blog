@@ -16,59 +16,27 @@
     "forceConsistentCasingInFileNames": false,
     "baseUrl": ".",
     "paths": {
-      "@assets/*": [
-        "assets/*"
-      ],
-      "@components/*": [
-        "components/*"
-      ],
-      "@atoms/*": [
-        "components/atoms/*"
-      ],
-      "@config/*": [
-        "config/*"
-      ],
-      "@constants/*": [
-        "constants/*"
-      ],
-      "@database/*": [
-        "database/*"
-      ],
-      "@middleware/*": [
-        "middleware/*"
-      ],
-      "@stores/*": [
-        "stores/*"
-      ],
-      "@database": [
-        "database"
-      ],
-      "@utilities/*": [
-        "utilities/*"
-      ],
-      "@styles": [
-        "styles"
-      ],
-      "@stores": [
-        "stores"
-      ],
-      "@types": [
-        "types"
-      ],
-      "@hooks/*": [
-        "hooks/*"
-      ],
+      "@assets/*": ["assets/*"],
+      "@components/*": ["components/*"],
+      "@atoms/*": ["components/atoms/*"],
+      "@config/*": ["config/*"],
+      "@constants/*": ["constants/*"],
+      "@database/*": ["database/*"],
+      "@middleware/*": ["middleware/*"],
+      "@stores/*": ["stores/*"],
+      "@database": ["database"],
+      "@utilities/*": ["utilities/*"],
+      "@styles": ["styles"],
+      "@stores": ["stores"],
+      "@types": ["types"],
+      "@hooks/*": ["hooks/*"]
     },
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
+    "lib": ["dom", "dom.iterable", "esnext"],
     "types": ["node"],
     "noEmit": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "incremental": true,
+    "incremental": true
   },
   "include": [
     "./pages",
@@ -86,7 +54,5 @@
     "./next.config.js",
     "./next-env.d.ts"
   ],
-  "exclude": [
-    "node_modules"
-  ]
+  "exclude": ["node_modules"]
 }

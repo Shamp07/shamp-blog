@@ -95,7 +95,12 @@ const SignIn = () => {
           />
         </Wrapper>
         {errorMessage}
-        <SignInButton variant="contained" loading={mutation.isLoading} disabled={!isAvailable} onClick={onSignIn}>
+        <SignInButton
+          variant="contained"
+          loading={mutation.isLoading}
+          disabled={!isAvailable}
+          onClick={onSignIn}
+        >
           로그인
         </SignInButton>
         <Link href={Page.SIGN_UP} passHref>

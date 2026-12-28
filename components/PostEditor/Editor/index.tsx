@@ -1,6 +1,4 @@
-import React, {
-  forwardRef, useRef, useCallback, MutableRefObject,
-} from 'react';
+import React, { forwardRef, useRef, useCallback, MutableRefObject } from 'react';
 import dynamic from 'next/dynamic';
 import { Editor as EditorType, EditorProps } from '@toast-ui/react-editor';
 import axios from 'axios';
@@ -13,9 +11,7 @@ interface EditorPropsWithHandlers extends EditorProps {
 
 const Editor = dynamic<WrappedEditorProps>(() => import('./WrappedEditor'), { ssr: false });
 const EditorWithForwardedRef = forwardRef<EditorType | undefined, EditorPropsWithHandlers>(
-  (props, ref) => (
-    <Editor {...props} forwardedRef={ref as MutableRefObject<EditorType>} />
-  ),
+  (props, ref) => <Editor {...props} forwardedRef={ref as MutableRefObject<EditorType>} />,
 );
 
 interface Props extends EditorProps {

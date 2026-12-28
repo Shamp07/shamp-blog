@@ -1,6 +1,4 @@
-import React, {
-  MouseEvent, ChangeEvent, KeyboardEvent, useEffect,
-} from 'react';
+import React, { MouseEvent, ChangeEvent, KeyboardEvent, useEffect } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { observer, useLocalObservable } from 'mobx-react-lite';
@@ -46,7 +44,10 @@ const PostEditor = () => {
       this.inputs.content = value;
     },
     onKeyPress(event) {
-      const { tags, inputs: { tag } } = this;
+      const {
+        tags,
+        inputs: { tag },
+      } = this;
       if (event.key === 'Enter' && tag) {
         if (!tags.includes(this.inputs.tag)) tags.push(tag);
         this.inputs.tag = '';
@@ -71,12 +72,13 @@ const PostEditor = () => {
 
   useEffect(() => {
     if (isSuccess && data) {
-      const {
-        id, title, content, tags,
-      } = data;
+      const { id, title, content, tags } = data;
 
       form.onLoadEditPost({
-        id, title, content, tags,
+        id,
+        title,
+        content,
+        tags,
       });
     } else if (!router.query.id) {
       form.onChangeContent('');
@@ -89,7 +91,10 @@ const PostEditor = () => {
     <Root>
       <Head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap"
+          rel="stylesheet"
+        />
       </Head>
       <PostWriter
         title={form.inputs.title}
@@ -101,10 +106,7 @@ const PostEditor = () => {
         onKeyPress={form.onKeyPress}
         onDelete={form.onDelete}
       />
-      <PostPreview
-        title={form.inputs.title}
-        content={form.inputs.content}
-      />
+      <PostPreview title={form.inputs.title} content={form.inputs.content} />
     </Root>
   );
 };

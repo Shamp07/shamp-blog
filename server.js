@@ -19,9 +19,11 @@ const options = {
 };
 
 app.prepare().then(() => {
-  https.createServer(options, (req, res) => {
-    handle(req, res);
-  }).listen(SSL_PORT, (err) => {
-    if (err) throw err;
-  });
+  https
+    .createServer(options, (req, res) => {
+      handle(req, res);
+    })
+    .listen(SSL_PORT, (err) => {
+      if (err) throw err;
+    });
 });

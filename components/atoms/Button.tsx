@@ -8,20 +8,9 @@ interface Props extends ButtonProps {
   customStyles?: CSSProperties;
 }
 
-const Button = ({
-  size,
-  color,
-  variant,
-  onClick,
-  customStyles,
-  children,
-}: Props) => (
+const Button = ({ size, color, variant, onClick, customStyles, children }: Props) => (
   <Root customStyles={customStyles} onClick={onClick}>
-    <RawButton
-      size={size}
-      color={color}
-      variant={variant}
-    >
+    <RawButton size={size} color={color} variant={variant}>
       {children}
     </RawButton>
   </Root>

@@ -12,16 +12,12 @@ interface Props {
 }
 
 const Home = ({ posts, isDraft }: Props) => {
-  const postCards = posts.map((post) => (
-    <PostCard key={post.id} post={post} isDraft={isDraft} />
-  ));
+  const postCards = posts.map((post) => <PostCard key={post.id} post={post} isDraft={isDraft} />);
 
   return (
     <Root>
       <Wrapper>
-        <Inner>
-          {postCards}
-        </Inner>
+        <Inner>{postCards}</Inner>
       </Wrapper>
     </Root>
   );

@@ -34,7 +34,10 @@ const EmailVerify = ({ email, next }: Props) => {
 
   const sendMutation = useMutation(() => axios.post('/api/users/email-verifications', { email }));
   const verifyMutation = useMutation<void, AxiosError<T.VerifiactionErrorResponse>>(async () => {
-    const { data } = await axios.post('/api/users/email-verifications/confirm', { email, code: Number(form.values.code) });
+    const { data } = await axios.post('/api/users/email-verifications/confirm', {
+      email,
+      code: Number(form.values.code),
+    });
     return data;
   });
 
@@ -43,7 +46,10 @@ const EmailVerify = ({ email, next }: Props) => {
   }, []);
 
   useEffect(() => {
-    if (verifyMutation.isError && verifyMutation.error.response?.data.code === 'VERIFICATION_CODE_MISMATCH') {
+    if (
+      verifyMutation.isError &&
+      verifyMutation.error.response?.data.code === 'VERIFICATION_CODE_MISMATCH'
+    ) {
       form.setErrorMessage('인증번호가 일치하지 않습니다. 다시 확인해 주세요.');
       form.setError(true);
     }

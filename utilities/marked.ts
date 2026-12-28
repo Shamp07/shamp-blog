@@ -1,9 +1,10 @@
 import { marked } from 'marked';
 
-const htmlEscapeToText = (text: string) => text.replace(/&#[0-9]*;|&amp;/g, (escapeCode) => {
-  if (escapeCode.match(/amp/)) return '&';
-  return String.fromCharCode(Number(escapeCode.match(/[0-9]+/)));
-});
+const htmlEscapeToText = (text: string) =>
+  text.replace(/&#[0-9]*;|&amp;/g, (escapeCode) => {
+    if (escapeCode.match(/amp/)) return '&';
+    return String.fromCharCode(Number(escapeCode.match(/[0-9]+/)));
+  });
 
 const SPACING_CHARACTER = ' ';
 
