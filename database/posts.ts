@@ -6,7 +6,7 @@ import { resolveAiStatus } from '@utilities/aiStatus';
 const PAGE_SIZE = 10;
 
 const LISTS = {
-  [T.POST_STATUS.PUBLISHED]: { index: 'postStatus-publishedAt-index', sortKey: 'publishedAt' },
+  [T.POST_STATUS.PUBLISHED]: { index: 'postStatus-publishedAt-v2-index', sortKey: 'publishedAt' },
   [T.POST_STATUS.DRAFT]: { index: 'postStatus-updatedAt-index', sortKey: 'updatedAt' },
 } as const;
 
