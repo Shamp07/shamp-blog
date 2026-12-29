@@ -16,12 +16,16 @@ interface Props {
   children: ReactNode;
   title: string;
   description: string;
+  // 팝업 스토어로 연 모달이 아니면 닫는 방법을 직접 넘긴다.
+  onClose?(): void;
 }
 
-const Modal = ({ children, title, description }: Props) => {
-  const { utilStore } = stores();
-  const onClose = () => utilStore.closePopup();
-
+const Modal = ({
+  children,
+  title,
+  description,
+  onClose = () => stores().utilStore.closePopup(),
+}: Props) => {
   return (
     <StyledModal
       open

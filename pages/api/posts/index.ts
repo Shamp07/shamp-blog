@@ -92,9 +92,10 @@ const updatePost = async (request: NextApiRequest, response: NextApiResponse) =>
 
   const isContentChanged = previous.content !== content;
   const { aiStatus } = resolveAiStatus(previous);
-  const hasAi = aiStatus === T.AI_STATUS.DONE || aiStatus === T.AI_STATUS.PROCESSING;
-  // 제목이나 태그만 고쳤다면 이미 다듬은 글을 그대로 쓴다.
-  const needsPolish = !isDraft && (isContentChanged || !hasAi);
+  // 제목이나 태그만 고쳤다면 다듬은 글을 그대로 쓰고, AI 글을 지웠다면 지운 채로 둔다.
+  const isFirstPolish = previous.postStatus !== T.POST_STATUS.PUBLISHED && !aiStatus;
+  const needsPolish =
+    !isDraft && (isContentChanged || isFirstPolish || aiStatus === T.AI_STATUS.FAILED);
 
   const now = new Date().toISOString();
   const thumbnail = getImagePath(content);

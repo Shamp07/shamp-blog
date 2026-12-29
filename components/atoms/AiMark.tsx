@@ -1,21 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import styled from '@emotion/styled';
 import CircularProgress from '@mui/material/CircularProgress';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleCheck, faRotateRight } from '@fortawesome/free-solid-svg-icons';
 
+import PolishModal from '@components/PolishModal';
 import dsPalette from '@constants/ds-palette';
 import { useAuth } from '@hooks/auth';
 import * as T from '@types';
 
 interface Props {
   status?: T.AiStatus;
-  isRetrying: boolean;
-  onRetry(): void;
+  isRequesting: boolean;
+  onRequest(instruction: string): void;
 }
 
-const AiMark = ({ status, isRetrying, onRetry }: Props) => {
+const AiMark = ({ status, isRequesting, onRequest }: Props) => {
   const { data: userData } = useAuth();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   if (status === T.AI_STATUS.DONE) {
     return (
@@ -26,7 +28,7 @@ const AiMark = ({ status, isRetrying, onRetry }: Props) => {
     );
   }
 
-  if (status === T.AI_STATUS.PROCESSING || (status && isRetrying)) {
+  if (status === T.AI_STATUS.PROCESSING || isRequesting) {
     return (
       <Processing>
         <CircularProgress size="1em" color="inherit" aria-hidden />
@@ -38,10 +40,13 @@ const AiMark = ({ status, isRetrying, onRetry }: Props) => {
   // 실패는 글쓴이만 알면 된다.
   if (status === T.AI_STATUS.FAILED && userData?.role === T.USER_ROLE.ADMIN) {
     return (
-      <Retry type="button" onClick={onRetry}>
-        <FontAwesomeIcon icon={faRotateRight} />
-        AI 다듬기 실패, 다시 시도
-      </Retry>
+      <>
+        <Retry type="button" onClick={() => setIsModalOpen(true)}>
+          <FontAwesomeIcon icon={faRotateRight} />
+          AI 다듬기 실패, 다시 시도
+        </Retry>
+        {isModalOpen && <PolishModal onSubmit={onRequest} onClose={() => setIsModalOpen(false)} />}
+      </>
     );
   }
 

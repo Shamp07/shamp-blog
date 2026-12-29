@@ -31,7 +31,7 @@ const Root = styled.fieldset({
 });
 
 const Option = styled.button({
-  height: '1.75rem',
+  height: '1.625rem',
   padding: '0 .875rem',
   border: 0,
   borderRadius: '1.5rem',

@@ -8,6 +8,7 @@ import styled from '@emotion/styled';
 import axios from 'axios';
 
 import dsPalette from '@constants/ds-palette';
+import PolishModal from '@components/PolishModal';
 import AiMark from '@atoms/AiMark';
 import Button from '@atoms/Button';
 import Viewer from '@atoms/Viewer';
@@ -53,9 +54,10 @@ const Article = ({ post, neighbors }: Props) => {
 
   const { id, title, publishedAt, tags, thumbnail, viewCount } = post;
 
-  const { ai, retry, isRetrying } = usePostAi(post);
+  const { ai, request, isRequesting, remove, isRemoving } = usePostAi(post);
   const { preferAi } = usePreferAi();
   const [isAiChosen, setIsAiChosen] = useState<boolean>();
+  const [isPolishOpen, setIsPolishOpen] = useState(false);
 
   // 읽는 도중에 AI 글이 도착해도 본문을 저절로 바꾸지 않는다. 직접 고르거나 다시 들어오면 보인다.
   const isAiFirst = preferAi && post.aiStatus === T.AI_STATUS.DONE;
@@ -81,17 +83,45 @@ const Article = ({ post, neighbors }: Props) => {
     });
   };
 
+  const onRequestAi = (instruction: string) => {
+    request(instruction);
+    // 직접 요청했다면 다 되는 대로 AI 글을 보여 준다.
+    setIsAiChosen(true);
+  };
+
+  const onRemoveAi = () => {
+    utilStore.openPopup({
+      type: T.PopupType.CONFIRM,
+      title: 'AI 글을 삭제할까요?',
+      description:
+        'AI가 다듬은 글만 지우고 원문은 그대로 둡니다. 필요하면 다시 다듬을 수 있습니다.',
+      confirmText: 'AI 글 삭제',
+      isDanger: true,
+      callback: remove,
+    });
+  };
+
   const isAdmin = userData?.role === T.USER_ROLE.ADMIN;
 
   const options = isAdmin ? (
-    <OptionWrapper>
+    <>
+      {!ai.aiStatus && !isRequesting && (
+        <Button variant="secondary" size="small" onClick={() => setIsPolishOpen(true)}>
+          AI로 다듬기
+        </Button>
+      )}
+      {hasAi && (
+        <Button variant="dangerSoft" size="small" onClick={onRemoveAi} disabled={isRemoving}>
+          AI 글 삭제
+        </Button>
+      )}
       <Button variant="secondary" size="small" onClick={onEdit}>
         수정
       </Button>
       <Button variant="dangerSoft" size="small" onClick={onDelete}>
         삭제
       </Button>
-    </OptionWrapper>
+    </>
   ) : null;
 
   const tagList = tags.map((tag) => (
@@ -124,6 +154,9 @@ const Article = ({ post, neighbors }: Props) => {
       </Head>
       <Container>
         <header>
+          <AiMarkWrapper>
+            <AiMark status={ai.aiStatus} isRequesting={isRequesting} onRequest={onRequestAi} />
+          </AiMarkWrapper>
           <Title>{title}</Title>
           <DetailWrapper>
             <Details>
@@ -131,18 +164,20 @@ const Article = ({ post, neighbors }: Props) => {
               <span>읽는 시간 {getReadingMinutes(content)}분</span>
               <span>조회 {viewCount.toLocaleString('ko-KR')}</span>
             </Details>
-            {options}
+            <OptionWrapper>
+              {hasAi && <AiToggle isAi={isAi} onChange={setIsAiChosen} />}
+              {options}
+            </OptionWrapper>
           </DetailWrapper>
           <TagWrapper>{tagList}</TagWrapper>
-          <AiWrapper>
-            <AiMark status={ai.aiStatus} isRetrying={isRetrying} onRetry={retry} />
-            {hasAi && <AiToggle isAi={isAi} onChange={setIsAiChosen} />}
-          </AiWrapper>
         </header>
         <Content ref={contentRef}>
           <Viewer content={content} />
         </Content>
       </Container>
+      {isPolishOpen && (
+        <PolishModal onSubmit={onRequestAi} onClose={() => setIsPolishOpen(false)} />
+      )}
       {neighbors && <Neighbors {...neighbors} />}
       <TocWrapper>
         <Toc {...toc} />
@@ -218,6 +253,8 @@ const Title = styled.h1({
 
 const DetailWrapper = styled.div({
   display: 'flex',
+  flexWrap: 'wrap',
+  gap: '.75rem 1rem',
   justifyContent: 'space-between',
   alignItems: 'center',
   minHeight: '2rem',
@@ -260,6 +297,7 @@ const Details = styled.div({
 
 const OptionWrapper = styled.div({
   display: 'flex',
+  flexWrap: 'wrap',
   gap: '.5rem',
 });
 
@@ -295,13 +333,8 @@ const Tag = styled(Link)({
   },
 });
 
-const AiWrapper = styled.div({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '.5rem 1rem',
-  marginTop: '1.5rem',
+const AiMarkWrapper = styled.div({
+  marginBottom: '.5rem',
   color: dsPalette.typeSecond.toString(),
   fontSize: '.875rem',
 

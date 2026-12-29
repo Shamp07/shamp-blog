@@ -32,9 +32,14 @@ const saveResult = async (
   }
 };
 
-const polishPost = async (id: T.Post['id'], content: string, requestedAt: string) => {
+const polishPost = async (
+  id: T.Post['id'],
+  content: string,
+  requestedAt: string,
+  instruction?: string,
+) => {
   try {
-    const aiContent = await polish(content);
+    const aiContent = await polish(content, instruction);
     await saveResult(id, requestedAt, { aiContent, aiSummary: renderSummary(aiContent) });
   } catch (error) {
     console.error('글 다듬기 실패', id, error);
@@ -43,8 +48,8 @@ const polishPost = async (id: T.Post['id'], content: string, requestedAt: string
 };
 
 // 응답을 보낸 뒤에도 끝날 때까지 함수를 살려 둔다. aiRequestedAt을 저장한 다음에 불러야 한다.
-export const startPolish = (id: T.Post['id'], content: string, requestedAt: string) => {
-  waitUntil(polishPost(id, content, requestedAt));
+export const startPolish = (...args: Parameters<typeof polishPost>) => {
+  waitUntil(polishPost(...args));
 };
 
 export const getPublishedPost = async (id: T.Post['id']) => {
@@ -58,7 +63,10 @@ export const getPublishedPost = async (id: T.Post['id']) => {
 };
 
 // 발행한 글이 없거나 그사이 바뀌었으면 undefined를 돌려준다.
-export const requestPolish = async (id: T.Post['id']): Promise<T.PostAi | undefined> => {
+export const requestPolish = async (
+  id: T.Post['id'],
+  instruction: string,
+): Promise<T.PostAi | undefined> => {
   const post = await getPublishedPost(id);
   if (!post) return undefined;
 
@@ -85,6 +93,23 @@ export const requestPolish = async (id: T.Post['id']): Promise<T.PostAi | undefi
     throw error;
   }
 
-  startPolish(id, content, requestedAt);
+  startPolish(id, content, requestedAt, instruction);
   return { aiStatus: T.AI_STATUS.PROCESSING, aiRequestedAt: requestedAt };
+};
+
+// 다듬는 중에 지우면 aiRequestedAt이 없어지므로 나중에 온 결과도 저장되지 않는다.
+export const removeAi = async (id: T.Post['id']) => {
+  try {
+    await database.update({
+      TableName: POST_TABLE,
+      Key: { id },
+      UpdateExpression: 'REMOVE aiStatus, aiRequestedAt, aiContent, aiSummary',
+      ConditionExpression: 'postStatus = :published',
+      ExpressionAttributeValues: { ':published': T.POST_STATUS.PUBLISHED },
+    });
+    return true;
+  } catch (error) {
+    if (database.isConditionFailed(error)) return false;
+    throw error;
+  }
 };

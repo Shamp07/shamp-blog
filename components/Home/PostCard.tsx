@@ -19,7 +19,7 @@ interface Props {
 const PostCard = ({ post, isDraft }: Props) => {
   const { id, title, publishedAt, updatedAt, summary, thumbnail } = post;
 
-  const { ai, retry, isRetrying } = usePostAi(post);
+  const { ai, request, isRequesting } = usePostAi(post);
   const { preferAi } = usePreferAi();
   const isAi = !isDraft && preferAi && ai.aiStatus === T.AI_STATUS.DONE;
 
@@ -42,7 +42,9 @@ const PostCard = ({ post, isDraft }: Props) => {
       </Section>
       <Footer>
         <div>{formatRelative(isDraft ? updatedAt : publishedAt)}</div>
-        {!isDraft && <AiMark status={ai.aiStatus} isRetrying={isRetrying} onRetry={retry} />}
+        {!isDraft && (
+          <AiMark status={ai.aiStatus} isRequesting={isRequesting} onRequest={request} />
+        )}
       </Footer>
     </Root>
   );

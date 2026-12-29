@@ -1,6 +1,7 @@
 import { NextApiRequest, NextApiResponse, PageConfig } from 'next';
 
-import { getPublishedPost, requestPolish } from '@database/postAi';
+import { MAX_INSTRUCTION_LENGTH } from '@constants/ai';
+import { getPublishedPost, removeAi, requestPolish } from '@database/postAi';
 import authMiddleware from '@middleware/auth';
 import * as T from '@types';
 
@@ -18,9 +19,20 @@ const getAi = async (request: NextApiRequest, response: NextApiResponse) => {
 };
 
 const requestAi = authMiddleware(async (request, response) => {
-  const ai = await requestPolish(String(request.query.id));
+  const instruction: unknown = request.body?.instruction ?? '';
+  if (typeof instruction !== 'string' || instruction.length > MAX_INSTRUCTION_LENGTH) {
+    return response.status(400).end();
+  }
+
+  const ai = await requestPolish(String(request.query.id), instruction.trim());
 
   return ai ? response.status(202).json(ai) : response.status(404).end();
+}, T.USER_ROLE.ADMIN);
+
+const deleteAi = authMiddleware(async (request, response) => {
+  const isRemoved = await removeAi(String(request.query.id));
+
+  return response.status(isRemoved ? 204 : 404).end();
 }, T.USER_ROLE.ADMIN);
 
 const handler = async (request: NextApiRequest, response: NextApiResponse) => {
@@ -28,6 +40,10 @@ const handler = async (request: NextApiRequest, response: NextApiResponse) => {
   if (request.method === T.RequestMethod.GET) return getAi(request, response);
   if (request.method === T.RequestMethod.POST) {
     return requestAi(request as T.NextApiRequestToken, response);
+  }
+
+  if (request.method === T.RequestMethod.DELETE) {
+    return deleteAi(request as T.NextApiRequestToken, response);
   }
 
   return response.status(405).end();
