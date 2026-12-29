@@ -89,13 +89,13 @@ export const usePostAi = (post: AiPost) => {
       return response.data;
     },
     onSuccess: applyChange,
-    onError: openErrorPopup('AI에게 요청하지 못했습니다'),
+    onError: openErrorPopup('글을 다듬지 못했습니다'),
   });
 
   const removeMutation = useMutation<void, AxiosError>({
     mutationFn: () => axios.delete(getAiPath(id)),
     onSuccess: () => applyChange({}),
-    onError: openErrorPopup('AI 글을 삭제하지 못했습니다'),
+    onError: openErrorPopup('다듬은 글을 삭제하지 못했습니다'),
   });
 
   return {

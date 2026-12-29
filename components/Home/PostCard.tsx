@@ -9,7 +9,6 @@ import { MediaQuery, Radius, Shadow } from '@constants/styles';
 import { getPostPath, Page } from '@utilities/route';
 import { formatRelative } from '@utilities/date';
 import { usePostAi } from '@hooks/ai';
-import { usePreferAi } from '@hooks/preference';
 
 interface Props {
   post: T.PostSummary;
@@ -20,8 +19,7 @@ const PostCard = ({ post, isDraft }: Props) => {
   const { id, title, publishedAt, updatedAt, summary, thumbnail } = post;
 
   const { ai, request, isRequesting } = usePostAi(post);
-  const { preferAi } = usePreferAi();
-  const isAi = !isDraft && preferAi && ai.aiStatus === T.AI_STATUS.DONE;
+  const isAi = !isDraft && ai.aiStatus === T.AI_STATUS.DONE;
 
   const thumbnailImage = thumbnail ? (
     <ImageWrapper>

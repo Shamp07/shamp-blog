@@ -1,7 +1,11 @@
 import React from 'react';
 import styled from '@emotion/styled';
+import Tooltip from '@mui/material/Tooltip';
 
 import dsPalette from '@constants/ds-palette';
+import { Radius } from '@constants/styles';
+
+const DESCRIPTION = '다듬은 글은 AI가 맞춤법, 띄어쓰기, 가독성 등을 조정해서 보여 줍니다.';
 
 interface Props {
   isAi: boolean;
@@ -9,15 +13,29 @@ interface Props {
 }
 
 const AiToggle = ({ isAi, onChange }: Props) => (
-  <Root aria-label="글 보기 방식">
-    <Option type="button" aria-pressed={isAi} onClick={() => onChange(true)}>
-      AI 글
-    </Option>
-    <Option type="button" aria-pressed={!isAi} onClick={() => onChange(false)}>
-      원문
-    </Option>
-  </Root>
+  <Tooltip title={DESCRIPTION} describeChild slotProps={{ tooltip: { sx: tooltipStyle } }}>
+    <Root aria-label="글 보기 방식">
+      <Option type="button" aria-pressed={isAi} onClick={() => onChange(true)}>
+        다듬은 글
+      </Option>
+      <Option type="button" aria-pressed={!isAi} onClick={() => onChange(false)}>
+        원문
+      </Option>
+    </Root>
+  </Tooltip>
 );
+
+const tooltipStyle = {
+  maxWidth: '16rem',
+  padding: '.75rem 1rem',
+  borderRadius: Radius.SMALL,
+  background: dsPalette.typePrimary.toString(),
+  fontFamily: 'inherit',
+  fontSize: '.8125rem',
+  fontWeight: 400,
+  lineHeight: 1.6,
+  wordBreak: 'keep-all',
+};
 
 const Root = styled.fieldset({
   display: 'inline-flex',

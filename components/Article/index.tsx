@@ -20,7 +20,6 @@ import { formatRelative } from '@utilities/date';
 import { usePostAi } from '@hooks/ai';
 import { useAuth } from '@hooks/auth';
 import { POST_LIST_KEY } from '@hooks/post';
-import { usePreferAi } from '@hooks/preference';
 import { useToc } from '@hooks/toc';
 import { getReadingMinutes } from '@utilities/readingTime';
 import AiToggle from './AiToggle';
@@ -55,21 +54,17 @@ const Article = ({ post, neighbors }: Props) => {
   const { id, title, publishedAt, tags, thumbnail, viewCount } = post;
 
   const { ai, request, isRequesting, remove, isRemoving } = usePostAi(post);
-  const { preferAi } = usePreferAi();
-  // 이 글에서 직접 고른 쪽. 헤더의 설정을 바꾸면 설정을 따른다.
-  const [choice, setChoice] = useState<{ isAi: boolean; preferAi: boolean }>();
+  const [isAiChosen, setIsAiChosen] = useState<boolean>();
   const [isPolishOpen, setIsPolishOpen] = useState(false);
 
-  // 읽는 도중에 AI 글이 도착해도 본문을 저절로 바꾸지 않는다. 직접 고르거나 다시 들어오면 보인다.
-  const isAiFirst = preferAi && post.aiStatus === T.AI_STATUS.DONE;
+  // 읽는 도중에 다듬은 글이 도착해도 본문을 저절로 바꾸지 않는다. 직접 고르거나 다시 들어오면 보인다.
+  const isAiFirst = post.aiStatus === T.AI_STATUS.DONE;
   const hasAi = ai.aiStatus === T.AI_STATUS.DONE;
-  const isAi = hasAi && (choice?.preferAi === preferAi ? choice.isAi : isAiFirst);
+  const isAi = hasAi && (isAiChosen ?? isAiFirst);
   const content = (isAi && ai.aiContent) || post.content;
   const summary = post.aiSummary ?? post.summary;
 
   const toc = useToc(contentRef, content);
-
-  const onChoose = (value: boolean) => setChoice({ isAi: value, preferAi });
 
   const onEdit = () => {
     router.push(`${Page.WRITE}/${id}`);
@@ -88,17 +83,16 @@ const Article = ({ post, neighbors }: Props) => {
 
   const onRequestAi = (instruction: string) => {
     request(instruction);
-    // 직접 요청했다면 다 되는 대로 AI 글을 보여 준다.
-    onChoose(true);
+    // 직접 요청했다면 다 되는 대로 다듬은 글을 보여 준다.
+    setIsAiChosen(true);
   };
 
   const onRemoveAi = () => {
     utilStore.openPopup({
       type: T.PopupType.CONFIRM,
-      title: 'AI 글을 삭제할까요?',
-      description:
-        'AI가 다듬은 글만 지우고 원문은 그대로 둡니다. 필요하면 다시 다듬을 수 있습니다.',
-      confirmText: 'AI 글 삭제',
+      title: '다듬은 글을 삭제할까요?',
+      description: '다듬은 글만 지우고 원문은 그대로 둡니다. 필요하면 다시 다듬을 수 있습니다.',
+      confirmText: '다듬은 글 삭제',
       isDanger: true,
       callback: remove,
     });
@@ -110,12 +104,12 @@ const Article = ({ post, neighbors }: Props) => {
     <>
       {!ai.aiStatus && !isRequesting && (
         <Button variant="secondary" size="small" onClick={() => setIsPolishOpen(true)}>
-          AI로 다듬기
+          글 다듬기
         </Button>
       )}
       {hasAi && (
         <Button variant="dangerSoft" size="small" onClick={onRemoveAi} disabled={isRemoving}>
-          AI 글 삭제
+          다듬은 글 삭제
         </Button>
       )}
       <Button variant="secondary" size="small" onClick={onEdit}>
@@ -168,7 +162,7 @@ const Article = ({ post, neighbors }: Props) => {
               <span>조회 {viewCount.toLocaleString('ko-KR')}</span>
             </Details>
             <OptionWrapper>
-              {hasAi && <AiToggle isAi={isAi} onChange={onChoose} />}
+              {hasAi && <AiToggle isAi={isAi} onChange={setIsAiChosen} />}
               {options}
             </OptionWrapper>
           </DetailWrapper>

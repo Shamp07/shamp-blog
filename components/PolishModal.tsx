@@ -24,8 +24,8 @@ const PolishModal = ({ onSubmit, onClose }: Props) => {
 
   return (
     <Modal
-      title="AI로 다듬을까요?"
-      description="맞춤법과 가독성을 다듬은 글을 따로 만듭니다. 원문은 바뀌지 않습니다."
+      title="글을 다듬을까요?"
+      description="맞춤법, 띄어쓰기, 가독성을 다듬은 글을 따로 만듭니다. 원문은 바뀌지 않습니다."
       onClose={onClose}
     >
       <form onSubmit={onSubmitForm}>

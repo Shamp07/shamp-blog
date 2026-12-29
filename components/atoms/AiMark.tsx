@@ -23,7 +23,7 @@ const AiMark = ({ status, isRequesting, onRequest }: Props) => {
     return (
       <Done>
         <FontAwesomeIcon icon={faCircleCheck} />
-        AI가 다듬은 글
+        다듬은 글
       </Done>
     );
   }
@@ -32,7 +32,7 @@ const AiMark = ({ status, isRequesting, onRequest }: Props) => {
     return (
       <Processing>
         <CircularProgress size="1em" color="inherit" aria-hidden />
-        AI가 다듬는 중
+        다듬는 중
       </Processing>
     );
   }
@@ -43,7 +43,7 @@ const AiMark = ({ status, isRequesting, onRequest }: Props) => {
       <>
         <Retry type="button" onClick={() => setIsModalOpen(true)}>
           <FontAwesomeIcon icon={faRotateRight} />
-          AI 다듬기 실패, 다시 시도
+          다듬기 실패, 다시 시도
         </Retry>
         {isModalOpen && <PolishModal onSubmit={onRequest} onClose={() => setIsModalOpen(false)} />}
       </>
