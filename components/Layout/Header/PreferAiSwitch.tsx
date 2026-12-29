@@ -1,33 +1,94 @@
-import React from 'react';
+import React, { useState } from 'react';
 import styled from '@emotion/styled';
+import Tooltip from '@mui/material/Tooltip';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCircleInfo } from '@fortawesome/free-solid-svg-icons';
 
 import dsPalette from '@constants/ds-palette';
-import { MediaQuery } from '@constants/styles';
+import { MediaQuery, Radius } from '@constants/styles';
 import { usePreferAi } from '@hooks/preference';
 import * as T from '@types';
 
+const DESCRIPTION =
+  '직접 쓴 글을 AI로 다듬은 버전이 기본으로 보입니다. 글 본문에 있는 토글로 언제든지 원문으로 바꿔 볼 수 있습니다.';
+
 const PreferAiSwitch = () => {
   const { preferAi, setPreferAi } = usePreferAi();
+  const [isInfoOpen, setIsInfoOpen] = useState(false);
 
   return (
-    <Root
-      type="button"
-      role="switch"
-      aria-checked={preferAi}
-      aria-label="AI 글 먼저 보기"
-      onClick={() => setPreferAi(!preferAi)}
-    >
-      <span>
-        AI<Detail> 글 먼저 보기</Detail>
-      </span>
-      <Track />
+    <Root>
+      <Switch
+        type="button"
+        role="switch"
+        aria-checked={preferAi}
+        aria-label="AI가 다듬은 글 먼저 보기"
+        onClick={() => setPreferAi(!preferAi)}
+      >
+        AI
+        <Track />
+      </Switch>
+      {/* 마우스를 올릴 수 없는 터치 화면에서는 눌러서 연다. */}
+      <Tooltip
+        title={DESCRIPTION}
+        describeChild
+        open={isInfoOpen}
+        onOpen={() => setIsInfoOpen(true)}
+        onClose={() => setIsInfoOpen(false)}
+        leaveTouchDelay={5000}
+        slotProps={{ tooltip: { sx: tooltipStyle } }}
+      >
+        <Info type="button" aria-label="AI 설명" onClick={() => setIsInfoOpen(true)}>
+          <FontAwesomeIcon icon={faCircleInfo} />
+        </Info>
+      </Tooltip>
     </Root>
   );
 };
 
-const Detail = styled.span({
-  [MediaQuery[T.Device.MOBILE]]: {
+const tooltipStyle = {
+  maxWidth: '16rem',
+  padding: '.75rem 1rem',
+  borderRadius: Radius.SMALL,
+  background: dsPalette.typePrimary.toString(),
+  fontFamily: 'inherit',
+  fontSize: '.8125rem',
+  fontWeight: 400,
+  lineHeight: 1.6,
+  wordBreak: 'keep-all',
+};
+
+const Root = styled.div({
+  display: 'flex',
+  alignItems: 'center',
+});
+
+const Info = styled.button({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '1.5rem',
+  height: '2rem',
+  padding: 0,
+  border: 0,
+  borderRadius: '.5rem',
+  background: 'transparent',
+  color: dsPalette.typeDisabled.toString(),
+  fontSize: '.875rem',
+  cursor: 'help',
+  transition: 'color .125s ease-in 0s',
+
+  // 가장 좁은 휴대폰에서는 로그인 버튼이 밀려나므로 숨긴다.
+  '@media(max-width: 350px)': {
     display: 'none',
+  },
+
+  '&:hover, &:focus-visible': {
+    color: dsPalette.themePrimary.toString(),
+  },
+
+  '&:focus-visible': {
+    outline: `2px solid ${dsPalette.themePrimary.toString()}`,
   },
 });
 
@@ -52,7 +113,7 @@ const Track = styled.span({
   },
 });
 
-const Root = styled.button({
+const Switch = styled.button({
   display: 'flex',
   alignItems: 'center',
   gap: '.5rem',
@@ -86,7 +147,7 @@ const Root = styled.button({
     color: dsPalette.themePrimary.toString(),
   },
 
-  '&[aria-checked="true"] > span:last-of-type': {
+  '&[aria-checked="true"] > span': {
     background: dsPalette.themePrimary.toString(),
 
     '&::after': {
