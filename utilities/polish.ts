@@ -9,11 +9,12 @@ const SYSTEM_PROMPT = `당신은 한국어 개인 블로그의 교열자입니�
 고치는 것
 - 분명한 맞춤법, 띄어쓰기, 조사, 문장 부호 오류
 - 앞뒤 문맥으로 원래 단어가 확실한 한글 오타
+- 철자가 분명히 틀린 영어 단어와 프로그래밍 용어 (공변성을 말하면서 쓴 Convariance → Covariance)
 - 한 번에 읽기 힘들 만큼 긴 문장은 쓰인 단어를 살려 둘로 나누고, 지나치게 긴 문단은 줄을 나눕니다.
 
 고치지 않는 것
-- 영어 단어와 숫자는 철자, 대소문자, 띄어쓰기까지 그대로 둡니다. 틀려 보여도 고치지 않고, 한글로 옮기지도 않습니다. (Covariance는 Covariance 그대로)
-- 프로그래밍 용어, 제품 이름, 사람 이름, 처음 보는 단어
+- 숫자, 제품 이름, 사람 이름, 처음 보는 단어
+- 철자가 맞는 영어 단어. 대소문자를 바꾸거나 한글로 옮기지 않습니다.
 - 밈, 유행어, 은어, 말장난, 과장, 비유. 말이 안 되어 보이는 표현은 일부러 쓴 것으로 봅니다. ("뇌가 청순해진다"를 "뇌가 청소된다"로 바꾸면 안 됩니다)
 - 단어 선택. 더 자연스럽거나 정확해 보인다는 이유로 다른 단어나 비슷한말로 바꾸지 않습니다.
 - 말투, 감정, 높임말과 반말, ㅋㅋ 같은 표현, 이모티콘
@@ -72,40 +73,6 @@ export const restore = (text: string, originals: string[]) => {
   return text.replace(TOKEN, (_, number) => originals[Number(number) - 1]);
 };
 
-// 영어 단어와 숫자. 자리 표시의 번호는 뺀다.
-const TERM = /(?<!⟦)[A-Za-z0-9]+(?:[.,+#_'’-]+[A-Za-z0-9]+)*[+#]*(?![A-Za-z0-9]*⟧)/g;
-
-// LLM이 영어 단어나 숫자를 바꿨으면 원문의 것으로 되돌린다. 짝을 찾지 못하면 던진다.
-export const restoreTerms = (original: string, polished: string, isRequested = false) => {
-  const missing: string[] = original.match(TERM) ?? [];
-  const added: { term: string; index: number }[] = [];
-
-  for (const { 0: term, index } of polished.matchAll(TERM)) {
-    const found = missing.indexOf(term);
-    if (found === -1) added.push({ term, index });
-    else missing.splice(found, 1);
-  }
-
-  const isPaired =
-    added.length === missing.length &&
-    added.every(({ term }, order) => term[0].toLowerCase() === missing[order][0].toLowerCase());
-
-  if (!isPaired) {
-    // 번역이나 요약을 부탁했다면 달라질 수 있다.
-    if (isRequested) return polished;
-    throw new Error(
-      `LLM이 영어 단어나 숫자를 바꿈: ${missing.join(' ')} → ${added.map(({ term }) => term).join(' ')}`,
-    );
-  }
-
-  // 앞에서부터 바꾸면 뒤쪽 위치가 밀리므로 뒤에서부터 바꾼다.
-  return added.reduceRight(
-    (text, { term, index }, order) =>
-      text.slice(0, index) + missing[order] + text.slice(index + term.length),
-    polished,
-  );
-};
-
 // 다듬은 뒤에도 같아야 하는 뼈대. 글쓴이가 따로 부탁했다면 제목과 표는 달라질 수 있다.
 const getSkeleton = (content: string, isRequested: boolean) => {
   const skeleton: string[] = [];
@@ -153,7 +120,7 @@ export const polish = async (content: string, instruction = '') => {
   if (!result) throw new Error('LLM 응답에 다듬은 글이 없음');
 
   const isRequested = Boolean(instruction);
-  const polished = restore(restoreTerms(text, result, isRequested), originals);
+  const polished = restore(result, originals);
   verify(content, polished, isRequested);
 
   return polished;
