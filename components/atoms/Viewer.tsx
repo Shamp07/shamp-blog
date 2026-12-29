@@ -78,6 +78,21 @@ const Root = styled.div({
         marginBottom: 0,
       },
     },
+    // 코드 블록의 바탕색이 인용문과 거의 같아 묻히므로 한 단계 진한 색을 쓴다.
+    '& pre > div': {
+      background: `${dsPalette.surface.toString()} !important`,
+    },
+  },
+
+  hr: {
+    height: '1px',
+    margin: '3rem 0',
+    border: 0,
+    background: dsPalette.border.toString(),
+
+    [MediaQuery[T.Device.MOBILE]]: {
+      margin: '2.5rem 0',
+    },
   },
 
   ul: {
@@ -148,7 +163,7 @@ const Root = styled.div({
     },
   },
 
-  '& > pre': {
+  pre: {
     margin: '1em 0',
     fontSize: '14px',
     '& > div': {
@@ -162,7 +177,8 @@ const Root = styled.div({
     },
   },
 
-  '& > p > code': {
+  // 코드 블록을 뺀 인라인 코드. 링크, 인용문, 제목, 목록 어디에 있든 같은 모양이어야 한다.
+  'code:not(pre code)': {
     color: dsPalette.typePrimary.toString(),
     borderRadius: '.375rem',
     fontSize: '85%',
@@ -170,15 +186,19 @@ const Root = styled.div({
     padding: '.2em .4em',
   },
 
-  '& > p > a': {
+  a: {
     color: dsPalette.themePrimary.toString(),
     textDecoration: 'none',
     '&:hover': {
       textDecoration: 'underline',
     },
+    // 링크 안의 코드는 링크임을 알 수 있도록 글자색을 링크에 맞춘다.
+    '& code:not(pre code)': {
+      color: 'inherit',
+    },
   },
 
-  '& > table': {
+  table: {
     minWidth: '40%',
     maxWidth: '100%',
     border: `1px solid ${dsPalette.border.toString()}`,
