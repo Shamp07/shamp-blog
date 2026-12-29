@@ -1,14 +1,19 @@
-import { NextApiRequest, NextApiResponse } from 'next';
+import { NextApiRequest, NextApiResponse, PageConfig } from 'next';
 import { v4 as uuidv4 } from 'uuid';
 
 import * as database from '@database';
+import { startPolish } from '@database/postAi';
 import authMiddleware from '@middleware/auth';
 import cors from '@middleware/cors';
 import * as T from '@types';
+import { resolveAiStatus } from '@utilities/aiStatus';
 import { renderSummary, getImagePath } from '@utilities/marked';
 import titleURLParser from '@utilities/parser';
 import { POST_TABLE } from '@constants/database';
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
+
+// 응답을 보낸 뒤 LLM을 기다리는 시간까지 포함한다.
+export const config: PageConfig = { maxDuration: 300 };
 
 const handler = async (request: T.NextApiRequestToken, response: NextApiResponse) => {
   await cors(request, response);
@@ -53,9 +58,12 @@ const addPost = async (request: NextApiRequest, response: NextApiResponse) => {
       summary,
       thumbnail,
       viewCount: 0,
+      ...(!isDraft && { aiStatus: T.AI_STATUS.PROCESSING, aiRequestedAt: now }),
     },
     ConditionExpression: 'attribute_not_exists(id)',
   });
+
+  if (!isDraft) startPolish(id, content, now);
 
   response.status(201).end();
 };
@@ -74,6 +82,19 @@ const getPost = async (request: NextApiRequest, response: NextApiResponse) => {
 
 const updatePost = async (request: NextApiRequest, response: NextApiResponse) => {
   const { id, tags, title, content, isDraft } = request.body;
+
+  const previous = await database.get<T.Post>({
+    TableName: POST_TABLE,
+    Key: { id },
+    ConsistentRead: true,
+  });
+  if (!previous) return response.status(404).end();
+
+  const isContentChanged = previous.content !== content;
+  const { aiStatus } = resolveAiStatus(previous);
+  const hasAi = aiStatus === T.AI_STATUS.DONE || aiStatus === T.AI_STATUS.PROCESSING;
+  // 제목이나 태그만 고쳤다면 이미 다듬은 글을 그대로 쓴다.
+  const needsPolish = !isDraft && (isContentChanged || !hasAi);
 
   const now = new Date().toISOString();
   const thumbnail = getImagePath(content);
@@ -121,6 +142,14 @@ const updatePost = async (request: NextApiRequest, response: NextApiResponse) =>
     names['#publishedAt'] = 'publishedAt';
   }
 
+  if (needsPolish) {
+    sets.push('aiStatus = :aiStatus', 'aiRequestedAt = :now');
+    values[':aiStatus'] = T.AI_STATUS.PROCESSING;
+    removes.push('aiContent', 'aiSummary');
+  } else if (isContentChanged) {
+    removes.push('aiStatus', 'aiRequestedAt', 'aiContent', 'aiSummary');
+  }
+
   try {
     await database.update({
       TableName: POST_TABLE,
@@ -138,6 +167,8 @@ const updatePost = async (request: NextApiRequest, response: NextApiResponse) =>
     }
     throw error;
   }
+
+  if (needsPolish) startPolish(id, content, now);
 
   return response.status(204).end();
 };

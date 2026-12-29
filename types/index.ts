@@ -117,7 +117,23 @@ export interface Response<R = undefined> {
 
 export type Tag = string;
 
-export interface Post {
+export const AI_STATUS = {
+  PROCESSING: 'PROCESSING',
+  DONE: 'DONE',
+  FAILED: 'FAILED',
+} as const;
+
+export type AiStatus = (typeof AI_STATUS)[keyof typeof AI_STATUS];
+
+// AI가 다듬은 글. 이 기능이 생기기 전에 발행한 글과 임시 글에는 없을 수 있다.
+export interface PostAi {
+  aiStatus?: AiStatus;
+  aiRequestedAt?: string;
+  aiContent?: string;
+  aiSummary?: string;
+}
+
+export interface Post extends PostAi {
   id: string;
   tags: string[];
   title: string;
@@ -139,7 +155,7 @@ export const POST_STATUS = {
 
 export type PostStatus = (typeof POST_STATUS)[keyof typeof POST_STATUS];
 
-export type PostSummary = Omit<Post, 'content'>;
+export type PostSummary = Omit<Post, 'content' | 'aiContent'>;
 
 export type PostLink = Pick<Post, 'id' | 'title' | 'slug'>;
 

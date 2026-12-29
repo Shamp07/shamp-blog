@@ -2,11 +2,14 @@ import React from 'react';
 import Link from 'next/link';
 import styled from '@emotion/styled';
 
+import AiMark from '@atoms/AiMark';
 import dsPalette from '@constants/ds-palette';
 import * as T from '@types';
 import { MediaQuery, Radius, Shadow } from '@constants/styles';
 import { getPostPath, Page } from '@utilities/route';
 import { formatRelative } from '@utilities/date';
+import { usePostAi } from '@hooks/ai';
+import { usePreferAi } from '@hooks/preference';
 
 interface Props {
   post: T.PostSummary;
@@ -15,6 +18,10 @@ interface Props {
 
 const PostCard = ({ post, isDraft }: Props) => {
   const { id, title, publishedAt, updatedAt, summary, thumbnail } = post;
+
+  const { ai, retry, isRetrying } = usePostAi(post);
+  const { preferAi } = usePreferAi();
+  const isAi = !isDraft && preferAi && ai.aiStatus === T.AI_STATUS.DONE;
 
   const thumbnailImage = thumbnail ? (
     <ImageWrapper>
@@ -30,11 +37,12 @@ const PostCard = ({ post, isDraft }: Props) => {
         {thumbnailImage}
         <Inner>
           <Title>{title}</Title>
-          <Content>{summary}</Content>
+          <Content>{isAi ? ai.aiSummary : summary}</Content>
         </Inner>
       </Section>
       <Footer>
         <div>{formatRelative(isDraft ? updatedAt : publishedAt)}</div>
+        {!isDraft && <AiMark status={ai.aiStatus} isRetrying={isRetrying} onRetry={retry} />}
       </Footer>
     </Root>
   );

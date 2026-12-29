@@ -35,6 +35,7 @@
 | --- | --- |
 | **읽기** | 무한 스크롤 목록, 목차, 읽는 시간, 조회수, 이전·다음 글, 코드 하이라이팅, 반응형 레이아웃 |
 | **쓰기** | [GFM](https://github.github.com/gfm/)을 지원하는 마크다운 에디터, 나란히 보는 실시간 미리 보기, 임시 저장 |
+| **AI 다듬기** | 발행하면 Claude가 맞춤법과 가독성을 다듬은 글을 따로 저장, 원문과 바꿔 보기 |
 | **이미지** | 프리사인 URL로 브라우저에서 S3에 직접 업로드, 안 쓰는 이미지 한 번에 정리 |
 | **계정** | 이메일 인증 가입, JWT 쿠키 로그인, scrypt 비밀번호 해시, 관리자 권한 분리 |
 
@@ -45,6 +46,7 @@
 | 프론트엔드 | Next.js (Pages Router), React, TypeScript, TanStack Query, MobX, Emotion, MUI |
 | 에디터·뷰어 | md-editor-rt, CodeMirror, react-markdown |
 | 백엔드 | Next.js API Routes, DynamoDB, S3, CloudFront, Nodemailer |
+| AI | Claude (Amazon Bedrock 또는 Claude API) |
 | 배포 | Vercel, GitHub Actions |
 | 코드 품질 | Oxlint, oxfmt |
 
@@ -57,9 +59,11 @@ flowchart LR
     D[("DynamoDB")]
     S[("S3")]
     C["CloudFront<br/>img.shamp.kr"]
+    L["Claude"]
 
     B -->|페이지·API| V
     V -->|글·사용자| D
+    V -->|발행한 글 다듬기| L
     V -.->|업로드 URL 발급| B
     B -->|이미지 업로드| S
     B -->|이미지 조회| C
@@ -118,6 +122,7 @@ S3_BUCKET=     # 이미지를 올릴 버킷
 JWT_SECRET=    # 로그인 토큰 서명 키
 SMTP_USER=     # 인증 메일을 보낼 계정
 SMTP_PASS=     # 메일 계정 비밀번호
+ANTHROPIC_API_KEY=  # 선택. 비워 두면 AWS 프로필로 Bedrock을 호출
 ```
 
 **4. 실행합니다.**

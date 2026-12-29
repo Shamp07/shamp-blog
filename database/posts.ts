@@ -1,6 +1,7 @@
 import * as database from '@database';
 import * as T from '@types';
 import { POST_TABLE } from '@constants/database';
+import { resolveAiStatus } from '@utilities/aiStatus';
 
 const PAGE_SIZE = 10;
 
@@ -49,7 +50,7 @@ export const getPostPage = async (
 
   return {
     // 목록에서는 본문을 쓰지 않으므로 브라우저로 보내지 않는다.
-    posts: items.map(({ content, ...post }) => post),
+    posts: items.map(({ content, aiContent, ...post }) => resolveAiStatus(post)),
     nextCursor: lastKey ? encodeCursor(lastKey.id, lastKey[sortKey]) : null,
   };
 };
@@ -93,15 +94,19 @@ export const getLivePostContents = async (): Promise<string[]> => {
   let startKey: Record<string, unknown> | undefined;
 
   do {
-    const { items, lastKey } = await database.scan<Pick<T.Post, 'content' | 'postStatus'>>({
+    const { items, lastKey } = await database.scan<
+      Pick<T.Post, 'content' | 'aiContent' | 'postStatus'>
+    >({
       TableName: POST_TABLE,
-      ProjectionExpression: 'content, postStatus',
+      ProjectionExpression: 'content, aiContent, postStatus',
       ConsistentRead: true,
       ExclusiveStartKey: startKey,
     });
 
-    for (const { content, postStatus } of items) {
-      if (postStatus !== T.POST_STATUS.DELETED && content) contents.push(content);
+    for (const { content, aiContent, postStatus } of items) {
+      if (postStatus === T.POST_STATUS.DELETED) continue;
+      if (content) contents.push(content);
+      if (aiContent) contents.push(aiContent);
     }
     startKey = lastKey;
   } while (startKey);

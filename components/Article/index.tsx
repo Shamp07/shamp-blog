@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -8,6 +8,7 @@ import styled from '@emotion/styled';
 import axios from 'axios';
 
 import dsPalette from '@constants/ds-palette';
+import AiMark from '@atoms/AiMark';
 import Button from '@atoms/Button';
 import Viewer from '@atoms/Viewer';
 import stores from '@stores';
@@ -15,18 +16,20 @@ import * as T from '@types';
 import { MediaQuery, Radius, Shadow } from '@constants/styles';
 import { Page } from '@utilities/route';
 import { formatRelative } from '@utilities/date';
+import { usePostAi } from '@hooks/ai';
 import { useAuth } from '@hooks/auth';
 import { POST_LIST_KEY } from '@hooks/post';
+import { usePreferAi } from '@hooks/preference';
 import { useToc } from '@hooks/toc';
 import { getReadingMinutes } from '@utilities/readingTime';
+import AiToggle from './AiToggle';
 import Neighbors from './Neighbors';
-import NotExist from './NotExist';
 import Toc from './Toc';
 
 const ARTICLE_TITLE_SUFFIX = ' - Shamp Blog';
 
 interface Props {
-  post?: T.Post;
+  post: T.Post;
   neighbors?: T.PostNeighbors;
 }
 
@@ -47,11 +50,21 @@ const Article = ({ post, neighbors }: Props) => {
   });
 
   const contentRef = useRef<HTMLDivElement>(null);
-  const toc = useToc(contentRef, post?.content ?? '');
 
-  if (!post) return <NotExist />;
+  const { id, title, publishedAt, tags, thumbnail, viewCount } = post;
 
-  const { id, title, content, publishedAt, tags, summary, thumbnail, viewCount } = post;
+  const { ai, retry, isRetrying } = usePostAi(post);
+  const { preferAi } = usePreferAi();
+  const [isAiChosen, setIsAiChosen] = useState<boolean>();
+
+  // 읽는 도중에 AI 글이 도착해도 본문을 저절로 바꾸지 않는다. 직접 고르거나 다시 들어오면 보인다.
+  const isAiFirst = preferAi && post.aiStatus === T.AI_STATUS.DONE;
+  const hasAi = ai.aiStatus === T.AI_STATUS.DONE;
+  const isAi = hasAi && (isAiChosen ?? isAiFirst);
+  const content = (isAi && ai.aiContent) || post.content;
+  const summary = post.aiSummary ?? post.summary;
+
+  const toc = useToc(contentRef, content);
 
   const onEdit = () => {
     router.push(`${Page.WRITE}/${id}`);
@@ -121,6 +134,10 @@ const Article = ({ post, neighbors }: Props) => {
             {options}
           </DetailWrapper>
           <TagWrapper>{tagList}</TagWrapper>
+          <AiWrapper>
+            <AiMark status={ai.aiStatus} isRetrying={isRetrying} onRetry={retry} />
+            {hasAi && <AiToggle isAi={isAi} onChange={setIsAiChosen} />}
+          </AiWrapper>
         </header>
         <Content ref={contentRef}>
           <Viewer content={content} />
@@ -275,6 +292,21 @@ const Tag = styled(Link)({
     paddingRight: '.75rem',
     marginRight: '.5rem',
     marginBottom: '.5rem',
+  },
+});
+
+const AiWrapper = styled.div({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '.5rem 1rem',
+  marginTop: '1.5rem',
+  color: dsPalette.typeSecond.toString(),
+  fontSize: '.875rem',
+
+  '&:empty': {
+    display: 'none',
   },
 });
 
