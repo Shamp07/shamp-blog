@@ -10,7 +10,6 @@ import axios from 'axios';
 import dsPalette from '@constants/ds-palette';
 import PolishModal from '@components/PolishModal';
 import AiMark from '@atoms/AiMark';
-import Button from '@atoms/Button';
 import Viewer from '@atoms/Viewer';
 import stores from '@stores';
 import * as T from '@types';
@@ -22,6 +21,7 @@ import { useAuth } from '@hooks/auth';
 import { POST_LIST_KEY } from '@hooks/post';
 import { useToc } from '@hooks/toc';
 import { getReadingMinutes } from '@utilities/readingTime';
+import AdminActions, { AdminAction } from './AdminActions';
 import AiToggle from './AiToggle';
 import Neighbors from './Neighbors';
 import Toc from './Toc';
@@ -100,26 +100,22 @@ const Article = ({ post, neighbors }: Props) => {
 
   const isAdmin = userData?.role === T.USER_ROLE.ADMIN;
 
-  const options = isAdmin ? (
-    <>
-      {!ai.aiStatus && !isRequesting && (
-        <Button variant="secondary" size="small" onClick={() => setIsPolishOpen(true)}>
-          글 다듬기
-        </Button>
-      )}
-      {hasAi && (
-        <Button variant="dangerSoft" size="small" onClick={onRemoveAi} disabled={isRemoving}>
-          다듬은 글 삭제
-        </Button>
-      )}
-      <Button variant="secondary" size="small" onClick={onEdit}>
-        수정
-      </Button>
-      <Button variant="dangerSoft" size="small" onClick={onDelete}>
-        삭제
-      </Button>
-    </>
-  ) : null;
+  const actions: AdminAction[] = [
+    {
+      label: '글 다듬기',
+      isHidden: Boolean(ai.aiStatus) || isRequesting,
+      onClick: () => setIsPolishOpen(true),
+    },
+    {
+      label: '다듬은 글 삭제',
+      isHidden: !hasAi,
+      isDanger: true,
+      isDisabled: isRemoving,
+      onClick: onRemoveAi,
+    },
+    { label: '수정', onClick: onEdit },
+    { label: '삭제', isDanger: true, onClick: onDelete },
+  ];
 
   const tagList = tags.map((tag) => (
     <Tag href={Page.HOME} key={tag}>
@@ -161,10 +157,12 @@ const Article = ({ post, neighbors }: Props) => {
               <span>읽는 시간 {getReadingMinutes(content)}분</span>
               <span>조회 {viewCount.toLocaleString('ko-KR')}</span>
             </Details>
-            <OptionWrapper>
-              {hasAi && <AiToggle isAi={isAi} onChange={setIsAiChosen} />}
-              {options}
-            </OptionWrapper>
+            {hasAi && (
+              <ToggleWrapper>
+                <AiToggle isAi={isAi} onChange={setIsAiChosen} />
+              </ToggleWrapper>
+            )}
+            {isAdmin && <AdminActions actions={actions} />}
           </DetailWrapper>
           <TagWrapper>{tagList}</TagWrapper>
         </header>
@@ -251,8 +249,7 @@ const Title = styled.h1({
 const DetailWrapper = styled.div({
   display: 'flex',
   flexWrap: 'wrap',
-  gap: '.75rem 1rem',
-  justifyContent: 'space-between',
+  gap: '.75rem .5rem',
   alignItems: 'center',
   minHeight: '2rem',
   color: dsPalette.typeSecond.toString(),
@@ -269,9 +266,15 @@ const DETAIL_GAP = '1.25rem';
 const Details = styled.div({
   display: 'flex',
   flexWrap: 'wrap',
+  flex: '1 1 auto',
   rowGap: '.25rem',
   marginLeft: `-${DETAIL_GAP}`,
   clipPath: `inset(0 0 0 ${DETAIL_GAP})`,
+
+  // 메뉴 버튼이 아랫줄로 밀리지 않게 남는 폭만 쓴다.
+  [MediaQuery[T.Device.MOBILE]]: {
+    flexBasis: 0,
+  },
 
   '& > *': {
     position: 'relative',
@@ -292,10 +295,12 @@ const Details = styled.div({
   },
 });
 
-const OptionWrapper = styled.div({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '.5rem',
+// 좁은 화면에서는 글 정보와 관리자 메뉴를 한 줄에 두고, 토글은 그 아랫줄에 놓는다.
+const ToggleWrapper = styled.div({
+  [MediaQuery[T.Device.MOBILE]]: {
+    order: 1,
+    flexBasis: '100%',
+  },
 });
 
 const TagWrapper = styled.div({
@@ -317,12 +322,10 @@ const Tag = styled(Link)({
   color: dsPalette.themePrimary.toString(),
   textDecoration: 'none',
   fontWeight: 500,
-  fontSize: '1rem',
+  fontSize: '.875rem',
 
   [MediaQuery[T.Device.MOBILE]]: {
-    height: '1.5rem',
-    fontSize: '.75rem',
-    borderRadius: '.75rem',
+    height: '1.75rem',
     paddingLeft: '.75rem',
     paddingRight: '.75rem',
     marginRight: '.5rem',

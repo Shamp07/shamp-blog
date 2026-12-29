@@ -1,15 +1,13 @@
 import React, { MouseEvent } from 'react';
 import { useRouter } from 'next/router';
 import { observer, useLocalObservable } from 'mobx-react-lite';
-import MenuItem from '@mui/material/MenuItem';
 import styled from '@emotion/styled';
-import Menu from '@mui/material/Menu';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
 
 import stores from '@stores';
+import { DropdownMenu, DropdownMenuItem } from '@atoms/DropdownMenu';
 import dsPalette from '@constants/ds-palette';
-import { Radius, Shadow } from '@constants/styles';
 import { Page } from '@utilities/route';
 import { useAuth } from '@hooks/auth';
 import { useCleanUpImages } from '@hooks/image';
@@ -69,13 +67,13 @@ const Profile = () => {
   const isAdmin = userData.role === T.USER_ROLE.ADMIN;
 
   const draftPostItem = isAdmin ? (
-    <ProfileMenuItem onClick={onDraftPost}>임시 글</ProfileMenuItem>
+    <DropdownMenuItem onClick={onDraftPost}>임시 글</DropdownMenuItem>
   ) : null;
 
   const cleanUpImagesItem = isAdmin ? (
-    <ProfileMenuItem onClick={onCleanUpImages} disabled={cleanUpImagesMutation.isPending}>
+    <DropdownMenuItem onClick={onCleanUpImages} disabled={cleanUpImagesMutation.isPending}>
       {cleanUpImagesMutation.isPending ? '이미지 정리 중...' : '이미지 정리하기'}
-    </ProfileMenuItem>
+    </DropdownMenuItem>
   ) : null;
 
   return (
@@ -90,7 +88,7 @@ const Profile = () => {
         <AvatarIcon>{userData.name.substring(0, 1)}</AvatarIcon>
         <ArrowIcon icon={faChevronDown} widthAuto />
       </ProfileButton>
-      <ProfileMenu
+      <DropdownMenu
         anchorEl={menu.element}
         open={Boolean(menu.element)}
         onClose={menu.close}
@@ -100,8 +98,8 @@ const Profile = () => {
       >
         {draftPostItem}
         {cleanUpImagesItem}
-        <ProfileMenuItem onClick={onSignOut}>로그아웃</ProfileMenuItem>
-      </ProfileMenu>
+        <DropdownMenuItem onClick={onSignOut}>로그아웃</DropdownMenuItem>
+      </DropdownMenu>
     </>
   );
 };
@@ -143,35 +141,6 @@ const AvatarIcon = styled.span({
 const ArrowIcon = styled(FontAwesomeIcon)({
   color: dsPalette.typeSecond.toString(),
   fontSize: '.75rem',
-});
-
-const ProfileMenu = styled(Menu)({
-  '& .MuiPaper-root': {
-    marginTop: '.5rem',
-    borderRadius: Radius.LARGE,
-    boxShadow: Shadow.FLOATING,
-    color: dsPalette.typePrimary.toString(),
-  },
-
-  '& .MuiMenu-list': {
-    padding: '.5rem',
-  },
-});
-
-const ProfileMenuItem = styled(MenuItem)({
-  '&&&': {
-    minWidth: '10rem',
-    minHeight: 0,
-    padding: '.625rem .75rem',
-    borderRadius: Radius.SMALL,
-    fontFamily: 'inherit',
-    fontSize: '1rem',
-    lineHeight: 1.5,
-
-    '&:hover, &.Mui-focusVisible': {
-      background: dsPalette.surface.toString(),
-    },
-  },
 });
 
 export default observer(Profile);
