@@ -21,8 +21,8 @@ import { useAuth } from '@hooks/auth';
 import { POST_LIST_KEY } from '@hooks/post';
 import { useToc } from '@hooks/toc';
 import { getReadingMinutes } from '@utilities/readingTime';
-import AdminActions, { AdminAction } from './AdminActions';
-import AiToggle from './AiToggle';
+import AdminMenu from './AdminMenu';
+import ContentTabs from './ContentTabs';
 import Neighbors from './Neighbors';
 import Toc from './Toc';
 
@@ -100,23 +100,6 @@ const Article = ({ post, neighbors }: Props) => {
 
   const isAdmin = userData?.role === T.USER_ROLE.ADMIN;
 
-  const actions: AdminAction[] = [
-    {
-      label: '글 다듬기',
-      isHidden: Boolean(ai.aiStatus) || isRequesting,
-      onClick: () => setIsPolishOpen(true),
-    },
-    {
-      label: '다듬은 글 삭제',
-      isHidden: !hasAi,
-      isDanger: true,
-      isDisabled: isRemoving,
-      onClick: onRemoveAi,
-    },
-    { label: '수정', onClick: onEdit },
-    { label: '삭제', isDanger: true, onClick: onDelete },
-  ];
-
   const tagList = tags.map((tag) => (
     <Tag href={Page.HOME} key={tag}>
       {tag}
@@ -147,9 +130,7 @@ const Article = ({ post, neighbors }: Props) => {
       </Head>
       <Container>
         <header>
-          <AiMarkWrapper>
-            <AiMark status={ai.aiStatus} isRequesting={isRequesting} onRequest={onRequestAi} />
-          </AiMarkWrapper>
+          <TagWrapper>{tagList}</TagWrapper>
           <Title>{title}</Title>
           <DetailWrapper>
             <Details>
@@ -157,14 +138,24 @@ const Article = ({ post, neighbors }: Props) => {
               <span>읽는 시간 {getReadingMinutes(content)}분</span>
               <span>조회 {viewCount.toLocaleString('ko-KR')}</span>
             </Details>
-            {hasAi && (
-              <ToggleWrapper>
-                <AiToggle isAi={isAi} onChange={setIsAiChosen} />
-              </ToggleWrapper>
+            {isAdmin && (
+              <AdminMenu
+                canPolish={!ai.aiStatus && !isRequesting}
+                canRemoveAi={hasAi && !isRemoving}
+                onEdit={onEdit}
+                onPolish={() => setIsPolishOpen(true)}
+                onRemoveAi={onRemoveAi}
+                onDelete={onDelete}
+              />
             )}
           </DetailWrapper>
-          {isAdmin && <AdminActions actions={actions} />}
-          <TagWrapper>{tagList}</TagWrapper>
+          <ContentBar>
+            {hasAi ? (
+              <ContentTabs isAi={isAi} onChange={setIsAiChosen} />
+            ) : (
+              <AiMark status={ai.aiStatus} isRequesting={isRequesting} onRequest={onRequestAi} />
+            )}
+          </ContentBar>
         </header>
         <Content ref={contentRef}>
           <Viewer content={content} />
@@ -203,7 +194,7 @@ const Root = styled.div({
 
 const Container = styled.article({
   boxSizing: 'border-box',
-  padding: '4rem 3rem',
+  padding: '3.5rem 3rem',
   borderRadius: Radius.LARGE,
   background: dsPalette.themeWhite.toString(),
   boxShadow: Shadow.CARD,
@@ -214,7 +205,7 @@ const Container = styled.article({
 
   // 좁은 화면에서는 본문 폭을 줄이지 않도록 카드 여백 없이 화면을 가득 채운다.
   [MediaQuery[T.Device.MOBILE]]: {
-    padding: '2rem 1rem',
+    padding: '1.75rem 1rem 2rem',
     borderRadius: 0,
   },
 });
@@ -233,26 +224,32 @@ const TocWrapper = styled.aside({
 });
 
 const Title = styled.h1({
-  fontSize: '3rem',
-  lineHeight: 1.5,
+  fontSize: '2.75rem',
+  lineHeight: 1.35,
   letterSpacing: '-.004em',
   marginTop: 0,
   fontWeight: 800,
-  marginBottom: '2rem',
+  marginBottom: '1.25rem',
   wordBreak: 'keep-all',
 
   [MediaQuery[T.Device.TABLET]]: {
     fontSize: '2.25rem',
   },
+
+  [MediaQuery[T.Device.MOBILE]]: {
+    fontSize: '1.875rem',
+    marginBottom: '.875rem',
+  },
 });
 
 const DetailWrapper = styled.div({
   display: 'flex',
-  flexWrap: 'wrap',
-  gap: '.75rem .5rem',
+  gap: '.5rem',
   alignItems: 'center',
+  justifyContent: 'space-between',
   minHeight: '2rem',
   color: dsPalette.typeSecond.toString(),
+  fontSize: '.9375rem',
 
   [MediaQuery[T.Device.MOBILE]]: {
     fontSize: '.875rem',
@@ -289,62 +286,58 @@ const Details = styled.div({
   },
 });
 
-// 좁은 화면에서는 글 정보 아랫줄의 오른쪽에 놓는다.
-const ToggleWrapper = styled.div({
-  marginLeft: 'auto',
-
-  [MediaQuery[T.Device.MOBILE]]: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    flexBasis: '100%',
-  },
-});
-
 const TagWrapper = styled.div({
-  marginTop: '.875rem',
-  marginBottom: '-.875rem',
-  minHeight: '.875rem',
-});
-
-const Tag = styled(Link)({
-  marginBottom: '.875rem',
-  background: dsPalette.surface.toString(),
-  paddingLeft: '1rem',
-  paddingRight: '1rem',
-  height: '2rem',
-  borderRadius: '1rem',
-  display: 'inline-flex',
-  alignItems: 'center',
-  marginRight: '.875rem',
-  color: dsPalette.themePrimary.toString(),
-  textDecoration: 'none',
-  fontWeight: 500,
-  fontSize: '.875rem',
-
-  [MediaQuery[T.Device.MOBILE]]: {
-    height: '1.75rem',
-    paddingLeft: '.75rem',
-    paddingRight: '.75rem',
-    marginRight: '.5rem',
-    marginBottom: '.5rem',
-  },
-});
-
-const AiMarkWrapper = styled.div({
-  marginBottom: '.5rem',
-  color: dsPalette.typeSecond.toString(),
-  fontSize: '.875rem',
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '.5rem',
+  marginBottom: '1rem',
 
   '&:empty': {
     display: 'none',
   },
 });
 
-const Content = styled.div({
-  marginTop: '4rem',
+const Tag = styled(Link)({
+  display: 'inline-flex',
+  alignItems: 'center',
+  height: '1.75rem',
+  padding: '0 .75rem',
+  borderRadius: '.875rem',
+  background: dsPalette.themePrimarySoft.toString(),
+  color: dsPalette.themePrimary.toString(),
+  fontSize: '.875rem',
+  fontWeight: 600,
+  textDecoration: 'none',
 
   [MediaQuery[T.Device.MOBILE]]: {
-    marginTop: '3rem',
+    height: '1.625rem',
+    padding: '0 .625rem',
+    fontSize: '.8125rem',
+  },
+});
+
+// 글 정보와 본문을 나누는 선. 그 위에 본문을 바꾸는 탭이나 다듬기 상태를 놓는다.
+const ContentBar = styled.div({
+  marginTop: '1.75rem',
+  borderBottom: `1px solid ${dsPalette.border.toString()}`,
+  color: dsPalette.typeSecond.toString(),
+  fontSize: '.875rem',
+
+  [MediaQuery[T.Device.MOBILE]]: {
+    marginTop: '1rem',
+  },
+
+  // 탭이 아닌 상태 표시
+  '& > output, & > button': {
+    height: '2.75rem',
+  },
+});
+
+const Content = styled.div({
+  marginTop: '2.5rem',
+
+  [MediaQuery[T.Device.MOBILE]]: {
+    marginTop: '1.75rem',
   },
 });
 
