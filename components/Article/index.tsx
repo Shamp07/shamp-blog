@@ -56,17 +56,20 @@ const Article = ({ post, neighbors }: Props) => {
 
   const { ai, request, isRequesting, remove, isRemoving } = usePostAi(post);
   const { preferAi } = usePreferAi();
-  const [isAiChosen, setIsAiChosen] = useState<boolean>();
+  // 이 글에서 직접 고른 쪽. 헤더의 설정을 바꾸면 설정을 따른다.
+  const [choice, setChoice] = useState<{ isAi: boolean; preferAi: boolean }>();
   const [isPolishOpen, setIsPolishOpen] = useState(false);
 
   // 읽는 도중에 AI 글이 도착해도 본문을 저절로 바꾸지 않는다. 직접 고르거나 다시 들어오면 보인다.
   const isAiFirst = preferAi && post.aiStatus === T.AI_STATUS.DONE;
   const hasAi = ai.aiStatus === T.AI_STATUS.DONE;
-  const isAi = hasAi && (isAiChosen ?? isAiFirst);
+  const isAi = hasAi && (choice?.preferAi === preferAi ? choice.isAi : isAiFirst);
   const content = (isAi && ai.aiContent) || post.content;
   const summary = post.aiSummary ?? post.summary;
 
   const toc = useToc(contentRef, content);
+
+  const onChoose = (value: boolean) => setChoice({ isAi: value, preferAi });
 
   const onEdit = () => {
     router.push(`${Page.WRITE}/${id}`);
@@ -86,7 +89,7 @@ const Article = ({ post, neighbors }: Props) => {
   const onRequestAi = (instruction: string) => {
     request(instruction);
     // 직접 요청했다면 다 되는 대로 AI 글을 보여 준다.
-    setIsAiChosen(true);
+    onChoose(true);
   };
 
   const onRemoveAi = () => {
@@ -165,7 +168,7 @@ const Article = ({ post, neighbors }: Props) => {
               <span>조회 {viewCount.toLocaleString('ko-KR')}</span>
             </Details>
             <OptionWrapper>
-              {hasAi && <AiToggle isAi={isAi} onChange={setIsAiChosen} />}
+              {hasAi && <AiToggle isAi={isAi} onChange={onChoose} />}
               {options}
             </OptionWrapper>
           </DetailWrapper>

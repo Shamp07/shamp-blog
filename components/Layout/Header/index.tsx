@@ -6,12 +6,16 @@ import dsPalette from '@constants/ds-palette';
 import { MediaQuery } from '@constants/styles';
 import Logo from './Logo';
 import Menu from './Menu';
+import PreferAiSwitch from './PreferAiSwitch';
 
 const Header = () => (
   <Root>
     <Container>
       <Logo />
-      <Menu />
+      <Actions>
+        <PreferAiSwitch />
+        <Menu />
+      </Actions>
     </Container>
   </Root>
 );
@@ -41,6 +45,12 @@ const Container = styled.div({
   [MediaQuery[T.Device.TABLET]]: {
     width: 'calc(100% - 2rem)',
   },
+});
+
+const Actions = styled.div({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '.5rem',
 });
 
 export default Header;

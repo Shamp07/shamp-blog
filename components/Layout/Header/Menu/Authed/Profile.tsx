@@ -5,7 +5,7 @@ import MenuItem from '@mui/material/MenuItem';
 import styled from '@emotion/styled';
 import Menu from '@mui/material/Menu';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck, faChevronDown } from '@fortawesome/free-solid-svg-icons';
+import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
 
 import stores from '@stores';
 import dsPalette from '@constants/ds-palette';
@@ -13,7 +13,6 @@ import { Radius, Shadow } from '@constants/styles';
 import { Page } from '@utilities/route';
 import { useAuth } from '@hooks/auth';
 import { useCleanUpImages } from '@hooks/image';
-import { usePreferAi } from '@hooks/preference';
 import { useSignOut } from '@hooks/user';
 import * as T from '@types';
 
@@ -39,7 +38,6 @@ const Profile = () => {
     },
   }));
 
-  const { preferAi, setPreferAi } = usePreferAi();
   const signOutMutation = useSignOut();
   const cleanUpImagesMutation = useCleanUpImages();
 
@@ -102,14 +100,6 @@ const Profile = () => {
       >
         {draftPostItem}
         {cleanUpImagesItem}
-        <ProfileMenuItem
-          role="menuitemcheckbox"
-          aria-checked={preferAi}
-          onClick={() => setPreferAi(!preferAi)}
-        >
-          AI 글 먼저 보기
-          <CheckIcon icon={faCheck} data-checked={preferAi} />
-        </ProfileMenuItem>
         <ProfileMenuItem onClick={onSignOut}>로그아웃</ProfileMenuItem>
       </ProfileMenu>
     </>
@@ -153,17 +143,6 @@ const AvatarIcon = styled.span({
 const ArrowIcon = styled(FontAwesomeIcon)({
   color: dsPalette.typeSecond.toString(),
   fontSize: '.75rem',
-});
-
-const CheckIcon = styled(FontAwesomeIcon)({
-  marginLeft: 'auto',
-  paddingLeft: '1rem',
-  color: dsPalette.themePrimary.toString(),
-  fontSize: '.875rem',
-
-  '&[data-checked="false"]': {
-    visibility: 'hidden',
-  },
 });
 
 const ProfileMenu = styled(Menu)({
