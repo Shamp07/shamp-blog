@@ -54,7 +54,7 @@ const AdminActions = ({ actions }: Props) => {
   ));
 
   return (
-    <>
+    <Root>
       <Buttons>{buttons}</Buttons>
       <MenuButton
         type="button"
@@ -75,13 +75,20 @@ const AdminActions = ({ actions }: Props) => {
       >
         {menuItems}
       </DropdownMenu>
-    </>
+    </Root>
   );
 };
+
+const Root = styled.div({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  marginTop: '.75rem',
+});
 
 const Buttons = styled.div({
   display: 'flex',
   flexWrap: 'wrap',
+  justifyContent: 'flex-end',
   gap: '.5rem',
 
   [MediaQuery[T.Device.MOBILE]]: {

@@ -70,9 +70,10 @@ const Root = styled.div({
   alignItems: 'center',
 });
 
-// 마우스를 올릴 수 없는 화면에서만 보인다.
+// 마우스를 올릴 수 없는 화면에서만 보인다. 토글이 오른쪽 끝에 붙도록 토글 앞에 둔다.
 const Info = styled.button({
   display: 'none',
+  order: -1,
   alignItems: 'center',
   justifyContent: 'center',
   width: '2rem',

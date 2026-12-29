@@ -162,8 +162,8 @@ const Article = ({ post, neighbors }: Props) => {
                 <AiToggle isAi={isAi} onChange={setIsAiChosen} />
               </ToggleWrapper>
             )}
-            {isAdmin && <AdminActions actions={actions} />}
           </DetailWrapper>
+          {isAdmin && <AdminActions actions={actions} />}
           <TagWrapper>{tagList}</TagWrapper>
         </header>
         <Content ref={contentRef}>
@@ -266,15 +266,9 @@ const DETAIL_GAP = '1.25rem';
 const Details = styled.div({
   display: 'flex',
   flexWrap: 'wrap',
-  flex: '1 1 auto',
   rowGap: '.25rem',
   marginLeft: `-${DETAIL_GAP}`,
   clipPath: `inset(0 0 0 ${DETAIL_GAP})`,
-
-  // 메뉴 버튼이 아랫줄로 밀리지 않게 남는 폭만 쓴다.
-  [MediaQuery[T.Device.MOBILE]]: {
-    flexBasis: 0,
-  },
 
   '& > *': {
     position: 'relative',
@@ -295,10 +289,13 @@ const Details = styled.div({
   },
 });
 
-// 좁은 화면에서는 글 정보와 관리자 메뉴를 한 줄에 두고, 토글은 그 아랫줄에 놓는다.
+// 좁은 화면에서는 글 정보 아랫줄의 오른쪽에 놓는다.
 const ToggleWrapper = styled.div({
+  marginLeft: 'auto',
+
   [MediaQuery[T.Device.MOBILE]]: {
-    order: 1,
+    display: 'flex',
+    justifyContent: 'flex-end',
     flexBasis: '100%',
   },
 });
