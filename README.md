@@ -1,238 +1,159 @@
-<div id="top"></div>
-<!--
-*** Thanks for checking out the Best-README-Template. If you have a suggestion
-*** that would make this better, please fork the repo and create a pull request
-*** or simply open an issue with the tag "enhancement".
-*** Don't forget to give the project a star!
-*** Thanks again! Now go create something AMAZING! :D
--->
-
-
-
-<!-- PROJECT SHIELDS -->
-<!--
-*** I'm using markdown "reference style" links for readability.
-*** Reference links are enclosed in brackets [ ] instead of parentheses ( ).
-*** See the bottom of this document for the declaration of the reference variables
-*** for contributors-url, forks-url, etc. This is an optional, concise syntax you may use.
-*** https://www.markdownguide.org/basic-syntax/#reference-style-links
--->
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
-
-
-
-<!-- PROJECT LOGO -->
-<br />
 <div align="center">
-  <a href="https://github.com/othneildrew/Best-README-Template">
-    <img src="assets/icon/logo.svg" alt="Logo" width="80" height="80">
-  </a>
 
-<h3 align="center">shamp-blog</h3>
-  <p align="center">
-    글을 작성하고 공유할 수 있는 나만의 블로그
-    <br />
-    <a href="https://shamp.kr" style="pointer-events: none; cursor: default">
-      <strong style="color: gray">보러 가기 »</strong>
-    </a>
-    <br />
-    <br />
-    <a href="https://github.com/Shamp07/shamp-blog/issues">버그 신고</a>
-    ·
-    <a href="https://github.com/Shamp07/shamp-blog/issues">기능 요청</a>
-  </p>
+<a href="https://shamp.kr">
+  <img src="assets/icon/logo.svg" alt="Shamp Blog 로고" width="96" height="96">
+</a>
+
+# Shamp Blog
+
+**만들고, 느끼고, 남겨 두는 노트**
+
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Deploy](https://img.shields.io/github/actions/workflow/status/Shamp07/shamp-blog/deploy.yml?branch=master&style=flat-square&label=deploy)](https://github.com/Shamp07/shamp-blog/actions/workflows/deploy.yml)
+[![License](https://img.shields.io/github/license/Shamp07/shamp-blog?style=flat-square)](LICENSE)
+
+[**블로그 보러 가기 →**](https://shamp.kr)
+
+[버그 신고](https://github.com/Shamp07/shamp-blog/issues) · [기능 요청](https://github.com/Shamp07/shamp-blog/issues)
+
 </div>
 
+## 소개
 
+끊임없이 무언가를 만들어 내는 사람이 되고 싶어서, 그 자취를 남기려고 다시 살려 낸 블로그입니다. 만드는 과정과 그때의 감정, 그리고 결과를 담는 제 노트 입니다.
 
-<!-- TABLE OF CONTENTS -->
+- 아직 그런 사람은 아닙니다. 되어 가는 중이라고 우기려면 증거가 필요해서 기록합니다.
+- 남을 돕겠다는 거창한 뜻은 없습니다. 제일 열심히 읽을 독자는 아마 몇 달 뒤의 저입니다.
+- 결과가 늘 좋지는 않습니다. 망한 것도 자취라서 같이 적어 둡니다.
+- 처음에는 한 줄 한 줄 손으로 짠 블로그인데, 지금은 AI가 함께 다듬고 있습니다. 솔직히 저보다 손이 훨씬 빠릅니다.
+
+## 주요 기능
+
+| | |
+| --- | --- |
+| **읽기** | 무한 스크롤 목록, 목차, 읽는 시간, 조회수, 이전·다음 글, 코드 하이라이팅, 반응형 레이아웃 |
+| **쓰기** | [GFM](https://github.github.com/gfm/)을 지원하는 마크다운 에디터, 나란히 보는 실시간 미리 보기, 임시 저장 |
+| **이미지** | 프리사인 URL로 브라우저에서 S3에 직접 업로드, 안 쓰는 이미지 한 번에 정리 |
+| **계정** | 이메일 인증 가입, JWT 쿠키 로그인, scrypt 비밀번호 해시, 관리자 권한 분리 |
+
+## 기술 스택
+
+| 영역 | 사용 기술 |
+| --- | --- |
+| 프론트엔드 | Next.js (Pages Router), React, TypeScript, TanStack Query, MobX, Emotion, MUI |
+| 에디터·뷰어 | md-editor-rt, CodeMirror, react-markdown |
+| 백엔드 | Next.js API Routes, DynamoDB, S3, CloudFront, Nodemailer |
+| 배포 | Vercel, GitHub Actions |
+| 코드 품질 | Oxlint, oxfmt |
+
+## 구조
+
+```mermaid
+flowchart LR
+    B([브라우저])
+    V["Vercel<br/>Next.js"]
+    D[("DynamoDB")]
+    S[("S3")]
+    C["CloudFront<br/>img.shamp.kr"]
+
+    B -->|페이지·API| V
+    V -->|글·사용자| D
+    V -.->|업로드 URL 발급| B
+    B -->|이미지 업로드| S
+    B -->|이미지 조회| C
+    C --> S
+```
+
+Vercel에서는 액세스 키 없이 OIDC로 IAM Role을 받아 AWS에 접근합니다. `master`에 푸시하면 GitHub Actions가 타입, 린트, 포맷을 검사한 뒤 배포합니다.
+
 <details>
-  <summary>목차</summary>
-  <ol>
-    <li>
-      <a href="#프로젝트-정보">프로젝트 정보</a>
-      <ul>
-        <li><a href="#기술-스택">기술 스택</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#시작하기">시작하기</a>
-      <ul>
-        <li><a href="#전제조건">전제조건</a></li>
-        <li><a href="#설치">설치</a></li>
-        <li><a href="#실행">실행</a></li>
-      </ul>
-    </li>
-    <li><a href="#용도">용도</a></li>
-    <li><a href="#로드맵">로드맵</a></li>
-    <li><a href="#기여하기">기여하기</a></li>
-    <li><a href="#라이센스">라이센스</a></li>
-    <li><a href="#연락처">연락처</a></li>
-    <li><a href="#감사의-말">감사의 말</a></li>
-  </ol>
+<summary><b>폴더 구조</b></summary>
+
+```text
+├── pages/          라우트와 API
+├── components/     화면 컴포넌트 (atoms: 공용 컴포넌트)
+├── hooks/          데이터 패칭과 화면 로직
+├── stores/         MobX 스토어 (팝업, 메뉴)
+├── database/       DynamoDB 접근
+├── middleware/     API 인증, CORS
+├── utilities/      공용 함수
+├── constants/      색상, 스타일, 테이블 이름
+├── types/          공용 타입
+└── server.js       로컬 HTTPS 개발 서버
+```
+
 </details>
 
-
-
-<!-- ABOUT THE PROJECT -->
-## 프로젝트 정보
-
-<details>
-  <summary>스크린샷</summary>
-  <p align="center">
-    <img src="./assets/image/preview.png" alt="blog-screenshot"/>
-  </p> 
-</details>
-
-개발에 관련된 내용을 주력으로 작성해나가는 저만의 블로그입니다. 반응형 레이아웃이 적용되어 있으며 마크다운 기반([GFM](https://github.github.com/gfm/) 포함)으로 글이 작성됩니다.
-
-
-계기:
-* 단순히 기록용 게시글이 아닌 실제로 다른 개발자에게 도움이 될 수 있는 기록 플랫폼이 필요했습니다.
-* 빠르게 변화하는 프론트엔드 기술 스택을 손쉽게 도입해보고 도전해볼 수 있는 나만의 프로젝트가 필요했습니다.  
-* 나만의 게시글을 양질로 작성함으로 나를 어필하고 마케팅하고 싶었습니다.
-* 개발에 관련된 글을 꾸준히 작성함으로써 자연스럽게 기술 스택의 트렌드를 쫓고 누구에게나 읽기 쉬우며 이해하기 쉬운 글을 작성할 수 있는 능력을 기르고 싶었습니다. 
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-### 기술 스택
-
-* [TypeScript](https://www.typescriptlang.org/)
-* [React.js](https://reactjs.org/)
-* [Next.js](https://nextjs.org/)
-* [MobX.js](https://mobx.js.org/)
-* [Emotion](https://emotion.sh/)
-
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- GETTING STARTED -->
 ## 시작하기
 
-**비공개 환경 파일 및 고려할 것이 많으므로 아직 로컬에 대한 환경이 제대로 준비되지 않았습니다.**
+> [!NOTE]
+> DynamoDB, S3, SMTP에 연결해야 모든 기능이 동작합니다. 외부에서 바로 실행할 수 있는 로컬 환경은 아직 준비 중입니다.
 
-### 전제조건
+**준비물:** [nvm](https://github.com/nvm-sh/nvm), [mkcert](https://github.com/FiloSottile/mkcert), AWS 프로필
 
-해당 프로젝트는 아래 버전과 같은 환경에서 개발되었습니다. 동일한 환경에서 실행하는 것을 권장합니다. 
-* Node (https://github.com/nvm-sh/nvm#installing-and-updating)
-  ```sh
-  nvm install
-  ```
+**1. 클론하고 패키지를 설치합니다.**
 
-### 설치
+```sh
+git clone https://github.com/Shamp07/shamp-blog.git
+cd shamp-blog
+nvm install
+npm ci
+```
 
-1. 레파지토리를 클론합니다.
+**2. 로컬 도메인과 인증서를 준비합니다.** 개발 서버는 `https://dev.shamp.kr`로 뜹니다.
 
-   ```sh
-   git clone https://github.com/Shamp07/shamp-blog.git
-   ```
-2. NPM 패키지들을 설치합니다.
+```sh
+echo "127.0.0.1 dev.shamp.kr" | sudo tee -a /etc/hosts
+mkcert -install
+npm run cert
+```
 
-   ```sh
-   npm ci
-   ```
-3. 아래와 같은 환경파일을 경로에 맞게 설정합니다. (준비 중)
-   
-### 실행
-  ```sh
-  npm run dev
-  ```
+**3. `.env.local`을 만듭니다.** 공개해도 되는 값은 이미 `.env`, `.env.development`에 있습니다.
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+```dotenv
+AWS_PROFILE=   # 로컬에서 사용할 AWS 프로필
+S3_BUCKET=     # 이미지를 올릴 버킷
+JWT_SECRET=    # 로그인 토큰 서명 키
+SMTP_USER=     # 인증 메일을 보낼 계정
+SMTP_PASS=     # 메일 계정 비밀번호
+```
 
+**4. 실행합니다.**
 
+```sh
+npm run dev
+```
 
-<!-- USAGE EXAMPLES -->
-## 용도
+<details>
+<summary><b>명령어 모음</b></summary>
 
-제가 작성한 글을 다른 사람들이 볼 수 있게 만든 블로그입니다.
+| 명령어 | 설명 |
+| --- | --- |
+| `npm run dev` | HTTPS 개발 서버 실행 |
+| `npm run build` | 프로덕션 빌드 |
+| `npm run check` | 타입, 린트, 포맷 전체 검사 |
+| `npm run lint:fix` | 린트 자동 수정 |
+| `npm run format` | 코드 포맷 |
+| `npm run cert` | 로컬 인증서 발급 |
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+</details>
 
-
-
-<!-- ROADMAP -->
 ## 로드맵
 
 - [x] CI/CD 구축
-  - [ ] [@sls-next/serverless-component](https://github.com/serverless-nextjs/serverless-next.js#features) 에서 Next.js v12 기능 지원 시 middleware 다시 추가
-- [x] S3 Bucket 및 CloudFront 배포
-- [ ] 영어 언어 지원
-- [ ] 기여할 수 있는 로컬 환경 지원
+- [x] S3, CloudFront 이미지 배포
+- [ ] 영어 지원
 
-제안된 기능(및 알려진 문제)의 전체 목록을 보려면 [열린 이슈](https://github.com/Shamp07/shamp-blog) 를 참조하세요.
-
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- CONTRIBUTING -->
 ## 기여하기
 
-기여는 오픈 소스 커뮤니티를 배우고, 영감을 주고, 창조할 수 있는 놀라운 장소로 만드는 것입니다.     어떤 기여라도 해주신다면 정말 감사드리겠습니다.
-이를 개선할 수 있는 제안이 있으면 포크를 사용하여 풀 리퀘스트를 작성해보세요. 또한 "enhancement" 태그를 사용하여 이슈를 간단히 열 수 있습니다.
+오타 수정부터 기능 제안까지 모두 환영합니다. 제안은 [이슈](https://github.com/Shamp07/shamp-blog/issues)로 남겨 주시고, 코드를 고쳤다면 포크한 뒤 풀 리퀘스트를 보내 주세요.
 
-1. 레파지토리를 포크해주세요.
-2. 관련 브랜치를 만들어주세요. (`git checkout -b feat/something`)
-3. 변경사항을 커밋해주세요. (`git commit -m 'some message'`)
-4. 해당 브랜치에 푸시해주세요. (`git push origin feat/some-feature`)
-5. 양식에 맞게 Pull request 를 작성해주세요.
-   1. 아직은 양식(Pull request template)이 존재하지 않습니다. 적절한 로컬 환경을 지원함과 동시에 추가하겠습니다.
+- 브랜치: `feat/something`, `fix/something`
+- 커밋: [Conventional Commits](https://www.conventionalcommits.org/ko/v1.0.0/) 형식
+- 풀 리퀘스트를 보내기 전에 `npm run check` 실행
 
-기본적으로 커밋 메시지와 브랜치 명은 [여기](https://www.conventionalcommits.org/en/v1.0.0/) 를 참고해서 작성해주시면 감사하겠습니다.
-    
-<p align="right">(<a href="#top">back to top</a>)</p>
+## 라이선스와 연락처
 
-
-
-<!-- LICENSE -->
-## 라이센스
-
-MIT 라이센스로 배포됩니다. 자세한 내용은 `LICENSE`를 참조하세요.
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- CONTACT -->
-## 연락처
-
-blog.shamp@gmail.com
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- ACKNOWLEDGMENTS -->
-## 감사의 말
-
-* [Font Awesome](https://fontawesome.com)
-* [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
-* [md-editor-rt](https://github.com/imzbf/md-editor-rt)
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- MARKDOWN LINKS & IMAGES -->
-<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/Shamp07/shamp-blog.svg?style=for-the-badge
-[contributors-url]: https://github.com/Shamp07/shamp-blog/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/Shamp07/shamp-blog.svg?style=for-the-badge
-[forks-url]: https://github.com/Shamp07/shamp-blog/network/members
-[stars-shield]: https://img.shields.io/github/stars/Shamp07/shamp-blog.svg?style=for-the-badge
-[stars-url]: https://github.com/Shamp07/shamp-blog/stargazers
-[issues-shield]: https://img.shields.io/github/issues/Shamp07/shamp-blog.svg?style=for-the-badge
-[issues-url]: https://github.com/Shamp07/shamp-blog/issues
-[license-shield]: https://img.shields.io/github/license/Shamp07/shamp-blog.svg?style=for-the-badge
-[license-url]: https://github.com/Shamp07/shamp-blog/blob/master/LICENSE.txt
-[product-screenshot]: assets/image/preview.png
+[MIT 라이선스](LICENSE)로 배포합니다. 문의는 [blog.shamp@gmail.com](mailto:blog.shamp@gmail.com)으로 보내 주세요.
