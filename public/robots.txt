@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /api/posts/published
+Disallow: /api/
+
+Sitemap: https://shamp.kr/sitemap.xml

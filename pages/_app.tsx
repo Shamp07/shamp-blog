@@ -6,6 +6,7 @@ import { AppProps } from 'next/app';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 
 import Layout from '@components/Layout';
+import Seo from '@components/Seo';
 
 config.autoAddCss = false;
 
@@ -25,29 +26,9 @@ const MyApp = ({ Component, pageProps }: AppProps) => {
   return (
     <>
       <Head>
-        <title>Shamp Blog</title>
-        <meta name="viewport" content="user-scalable=no, width=device-width, initial-scale=1.0" />
-        <meta property="title" content="Shamp Blog" key="title" />
-        <meta property="og:title" content="Shamp Blog" key="og-title" />
-        <meta
-          name="description"
-          content="저의 개발스토리와 일상을 공유하는 블로그입니다."
-          key="description"
-        />
-        <meta
-          property="og:description"
-          content="저의 개발스토리와 일상을 공유하는 블로그입니다."
-          key="og-description"
-        />
-        <meta property="og:type" content="website" key="og-type" />
-        <meta property="og:locale" content="ko_KR" />
-        <meta
-          property="og:image"
-          content="https://ko.gravatar.com/userimage/201440531/c7eb1d92694dfbcf00f7a79ea61811bf.png?size=512"
-          key="og-image"
-        />
-        <meta property="og:site_name" content="Shamp Blog" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" key="viewport" />
       </Head>
+      <Seo />
       <QueryClientProvider client={queryClient}>
         <Layout>
           <Component {...pageProps} />

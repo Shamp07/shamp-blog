@@ -8,6 +8,7 @@ import Button from '@atoms/Button';
 import { usePostList } from '@hooks/post';
 import dsPalette from '@constants/ds-palette';
 import { MediaQuery } from '@constants/styles';
+import { SITE_NAME } from '@constants/site';
 import * as T from '@types';
 
 interface Props {
@@ -64,6 +65,7 @@ const Home = ({ firstPage, status }: Props) => {
 
   return (
     <Root>
+      <PageTitle>{isDraft ? '임시글 목록' : SITE_NAME}</PageTitle>
       <Wrapper>
         <Inner>{postCards}</Inner>
         {hasNextPage && <More ref={endRef}>{more}</More>}
@@ -89,6 +91,16 @@ const Root = styled.div({
     marginTop: '1rem',
     marginBottom: '1rem',
   },
+});
+
+// 화면에는 로고가 있으므로 검색엔진과 화면 낭독기에만 제목을 알려 준다.
+const PageTitle = styled.h1({
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+  whiteSpace: 'nowrap',
 });
 
 const Wrapper = styled.div({

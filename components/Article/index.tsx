@@ -8,13 +8,15 @@ import styled from '@emotion/styled';
 import axios from 'axios';
 
 import dsPalette from '@constants/ds-palette';
+import { AUTHOR, SITE_URL } from '@constants/site';
 import PolishModal from '@components/PolishModal';
+import Seo from '@components/Seo';
 import AiMark from '@atoms/AiMark';
 import Viewer from '@atoms/Viewer';
 import stores from '@stores';
 import * as T from '@types';
 import { MediaQuery, Radius, Shadow } from '@constants/styles';
-import { Page } from '@utilities/route';
+import { getPostPath, Page } from '@utilities/route';
 import { formatRelative } from '@utilities/date';
 import { usePostAi } from '@hooks/ai';
 import { useAuth } from '@hooks/auth';
@@ -25,8 +27,6 @@ import AdminMenu from './AdminMenu';
 import ContentTabs from './ContentTabs';
 import Neighbors from './Neighbors';
 import Toc from './Toc';
-
-const ARTICLE_TITLE_SUFFIX = ' - Shamp Blog';
 
 interface Props {
   post: T.Post;
@@ -51,7 +51,7 @@ const Article = ({ post, neighbors }: Props) => {
 
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const { id, title, publishedAt, tags, thumbnail, viewCount } = post;
+  const { id, title, publishedAt, updatedAt, tags, thumbnail, viewCount } = post;
 
   const { ai, request, isRequesting, remove, isRemoving } = usePostAi(post);
   const [isAiChosen, setIsAiChosen] = useState<boolean>();
@@ -106,22 +106,38 @@ const Article = ({ post, neighbors }: Props) => {
     </Tag>
   ));
 
-  const description = summary.replace(/\n/g, ' ').trim().substring(0, 150);
-  const path = router.asPath.split('?')[0].split('#')[0];
+  const description = summary.replace(/\s+/g, ' ').trim().substring(0, 150) || title;
+  const path = getPostPath(post);
+  const url = `${SITE_URL}${path}`;
+  const author = { '@type': 'Person', ...AUTHOR };
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: title,
+    description,
+    image: thumbnail ? [thumbnail] : undefined,
+    datePublished: publishedAt,
+    dateModified: updatedAt,
+    keywords: tags.length ? tags : undefined,
+    inLanguage: 'ko-KR',
+    mainEntityOfPage: url,
+    url,
+    author,
+    publisher: author,
+  };
 
   return (
     <Root>
+      <Seo
+        title={title}
+        description={description}
+        path={path}
+        image={thumbnail}
+        article={{ publishedAt, updatedAt, tags }}
+        jsonLd={jsonLd}
+      />
       <Head>
-        <title>{`${title}${ARTICLE_TITLE_SUFFIX}`}</title>
-        <meta property="title" content={title} key="title" />
-        <meta property="og:title" content={title} key="og-title" />
-        <meta property="twitter:title" content={title} />
-        <meta name="description" content={description} key="description" />
-        <meta property="og:description" content={description} key="og-description" />
-        <meta property="twitter:description" content={description} />
-        <meta property="og:url" content={`${process.env.NEXT_PUBLIC_SITE_URL}${path}`} />
-        <meta property="og:type" content="article" key="og-type" />
-        {thumbnail && <meta property="og:image" content={thumbnail} key="og-image" />}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap"

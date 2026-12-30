@@ -2,13 +2,14 @@ import React from 'react';
 import styled from '@emotion/styled';
 import Link from 'next/link';
 
+import { SITE_NAME } from '@constants/site';
 import { Page } from '@utilities/route';
 
 import { LogoIcon, LogoTitleIcon } from './LogoIcons';
 
 const Logo = () => (
   <Root>
-    <Wrapper href={Page.HOME}>
+    <Wrapper href={Page.HOME} aria-label={`${SITE_NAME} 홈`}>
       <LogoIcon />
       <LogoTitleIcon />
     </Wrapper>

@@ -1,7 +1,10 @@
 import React from 'react';
 import { Html, Head, Main, NextScript } from 'next/document';
 
-const { GOOGLE_ANALYTICS_TRACKING_ID } = process.env;
+import { SITE_NAME } from '@constants/site';
+
+const { GOOGLE_ANALYTICS_TRACKING_ID, GOOGLE_SITE_VERIFICATION, NAVER_SITE_VERIFICATION } =
+  process.env;
 
 const Document = () => {
   const gaScripts = GOOGLE_ANALYTICS_TRACKING_ID ? (
@@ -27,7 +30,18 @@ const Document = () => {
 
   return (
     <Html lang="ko">
-      <Head>{gaScripts}</Head>
+      <Head>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
+        {GOOGLE_SITE_VERIFICATION && (
+          <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />
+        )}
+        {NAVER_SITE_VERIFICATION && (
+          <meta name="naver-site-verification" content={NAVER_SITE_VERIFICATION} />
+        )}
+        {gaScripts}
+      </Head>
       <body>
         <Main />
         <NextScript />

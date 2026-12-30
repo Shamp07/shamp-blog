@@ -88,6 +88,52 @@ export const getPostNeighbors = async (publishedAt: string): Promise<T.PostNeigh
   return { previous, next };
 };
 
+const queryAllPublished = async <P>(index: string, fields: string[]): Promise<P[]> => {
+  const posts: P[] = [];
+  let startKey: Record<string, unknown> | undefined;
+
+  do {
+    const { items, lastKey } = await database.query<P>({
+      TableName: POST_TABLE,
+      IndexName: index,
+      KeyConditionExpression: 'postStatus = :status',
+      ProjectionExpression: fields.map((field) => `#${field}`).join(', '),
+      ExpressionAttributeNames: Object.fromEntries(fields.map((field) => [`#${field}`, field])),
+      ExpressionAttributeValues: { ':status': T.POST_STATUS.PUBLISHED },
+      ScanIndexForward: false,
+      ExclusiveStartKey: startKey,
+    });
+
+    posts.push(...items);
+    startKey = lastKey;
+  } while (startKey);
+
+  return posts;
+};
+
+type FeedPost = Pick<T.Post, 'id' | 'slug' | 'title' | 'summary' | 'aiSummary' | 'publishedAt'>;
+
+// 사이트맵과 RSS에 넣을 공개된 모든 글. 최근에 발행한 글부터 돌려준다.
+export const getPublishedPosts = () =>
+  queryAllPublished<FeedPost>(LISTS[T.POST_STATUS.PUBLISHED].index, [
+    'id',
+    'slug',
+    'title',
+    'summary',
+    'aiSummary',
+    'publishedAt',
+  ]);
+
+// 공개된 글의 id별 수정일. 공개 글 인덱스에는 updatedAt이 없어, 이를 키로 쓰는 임시 글 인덱스에서 읽는다.
+export const getPublishedUpdatedAt = async () => {
+  const posts = await queryAllPublished<Pick<T.Post, 'id' | 'updatedAt'>>(
+    LISTS[T.POST_STATUS.DRAFT].index,
+    ['id', 'updatedAt'],
+  );
+
+  return new Map(posts.map(({ id, updatedAt }) => [id, updatedAt]));
+};
+
 // 삭제되지 않은 모든 글의 본문. 인덱스에는 발행일이나 수정일이 없는 글이 빠지므로 테이블을 직접 읽는다.
 export const getLivePostContents = async (): Promise<string[]> => {
   const contents: string[] = [];

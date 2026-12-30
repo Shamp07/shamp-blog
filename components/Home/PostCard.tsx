@@ -23,10 +23,11 @@ const PostCard = ({ post, isDraft }: Props) => {
 
   const thumbnailImage = thumbnail ? (
     <ImageWrapper>
-      <Thumbnail src={thumbnail} alt="article_thumbnail" />
+      <Thumbnail src={thumbnail} alt="" />
     </ImageWrapper>
   ) : null;
 
+  const date = isDraft ? updatedAt : publishedAt;
   const path = isDraft ? `${Page.WRITE}/${id}` : getPostPath(post);
 
   return (
@@ -39,7 +40,7 @@ const PostCard = ({ post, isDraft }: Props) => {
         </Inner>
       </Section>
       <Footer>
-        <div>{formatRelative(isDraft ? updatedAt : publishedAt)}</div>
+        <time dateTime={date}>{formatRelative(date)}</time>
         {!isDraft && (
           <AiMark status={ai.aiStatus} isRequesting={isRequesting} onRequest={request} />
         )}
@@ -100,7 +101,7 @@ const Thumbnail = styled.img({
   objectFit: 'cover',
 });
 
-const Title = styled.h4({
+const Title = styled.h2({
   fontSize: '1.125rem',
   fontWeight: 700,
   margin: '0 0 .5rem',
