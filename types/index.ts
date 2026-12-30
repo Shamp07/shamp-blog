@@ -157,6 +157,10 @@ export type PostStatus = (typeof POST_STATUS)[keyof typeof POST_STATUS];
 
 export type PostSummary = Omit<Post, 'content' | 'aiContent'>;
 
+export interface PostView {
+  isCounted: boolean;
+}
+
 export type PostLink = Pick<Post, 'id' | 'title' | 'slug'>;
 
 export interface PostNeighbors {

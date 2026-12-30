@@ -1,4 +1,8 @@
-import { ConditionalCheckFailedException, DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import {
+  ConditionalCheckFailedException,
+  DynamoDBClient,
+  TransactionCanceledException,
+} from '@aws-sdk/client-dynamodb';
 import {
   DynamoDBDocumentClient,
   GetCommand,
@@ -24,6 +28,10 @@ const docClient = DynamoDBDocumentClient.from(client, {
 
 export const isConditionFailed = (error: unknown) =>
   error instanceof ConditionalCheckFailedException;
+
+export const isTransactionConditionFailed = (error: unknown) =>
+  error instanceof TransactionCanceledException &&
+  Boolean(error.CancellationReasons?.some(({ Code }) => Code === 'ConditionalCheckFailed'));
 
 export async function query<T>(input: QueryCommandInput) {
   const { Items = [], LastEvaluatedKey } = await docClient.send(new QueryCommand(input));

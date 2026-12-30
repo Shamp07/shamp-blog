@@ -21,7 +21,7 @@ import { getPostPath, Page } from '@utilities/route';
 import { formatRelative } from '@utilities/date';
 import { usePostAi } from '@hooks/ai';
 import { useAuth } from '@hooks/auth';
-import { POST_LIST_KEY } from '@hooks/post';
+import { POST_LIST_KEY, useViewCount } from '@hooks/post';
 import { useToc } from '@hooks/toc';
 import { getReadingMinutes } from '@utilities/readingTime';
 import AdminMenu from './AdminMenu';
@@ -55,7 +55,8 @@ const Article = ({ post, neighbors }: Props) => {
 
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const { id, title, publishedAt, updatedAt, tags, thumbnail, viewCount } = post;
+  const { id, title, publishedAt, updatedAt, tags, thumbnail } = post;
+  const viewCount = useViewCount(post);
 
   const { ai, request, isRequesting, remove, isRemoving } = usePostAi(post);
   const [isAiChosen, setIsAiChosen] = useState<boolean>();
