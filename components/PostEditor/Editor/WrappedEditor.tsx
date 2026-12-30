@@ -153,6 +153,11 @@ const Root = styled.div({
   '&&& .cm-line': {
     paddingLeft: 0,
   },
+
+  // 기본값(-0.6px)이면 줄 맨 앞의 커서가 왼쪽으로 밀려나 잘린다.
+  '&&& .cm-cursor, &&& .cm-dropCursor': {
+    marginLeft: 0,
+  },
 });
 
 export default WrappedEditor;
