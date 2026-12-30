@@ -9,14 +9,25 @@ import dsPalette from '@constants/ds-palette';
 
 interface Props {
   canPolish: boolean;
+  canCompare: boolean;
   canRemoveAi: boolean;
   onEdit(): void;
   onPolish(): void;
+  onCompare(): void;
   onRemoveAi(): void;
   onDelete(): void;
 }
 
-const AdminMenu = ({ canPolish, canRemoveAi, onEdit, onPolish, onRemoveAi, onDelete }: Props) => {
+const AdminMenu = ({
+  canPolish,
+  canCompare,
+  canRemoveAi,
+  onEdit,
+  onPolish,
+  onCompare,
+  onRemoveAi,
+  onDelete,
+}: Props) => {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
 
   const select = (action: () => void) => () => {
@@ -45,6 +56,9 @@ const AdminMenu = ({ canPolish, canRemoveAi, onEdit, onPolish, onRemoveAi, onDel
       >
         <DropdownMenuItem onClick={select(onEdit)}>수정</DropdownMenuItem>
         {canPolish && <DropdownMenuItem onClick={select(onPolish)}>글 다듬기</DropdownMenuItem>}
+        {canCompare && (
+          <DropdownMenuItem onClick={select(onCompare)}>다듬은 글 비교</DropdownMenuItem>
+        )}
         {canRemoveAi && (
           <DropdownMenuItem onClick={select(onRemoveAi)}>다듬은 글 삭제</DropdownMenuItem>
         )}

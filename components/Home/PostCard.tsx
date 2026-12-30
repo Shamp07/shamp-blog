@@ -40,7 +40,10 @@ const PostCard = ({ post, isDraft }: Props) => {
         </Inner>
       </Section>
       <Footer>
-        <time dateTime={date}>{formatRelative(date)}</time>
+        {/* 서버와 브라우저가 그리는 사이에 시간이 넘어가면 글자가 달라질 수 있다. */}
+        <time suppressHydrationWarning dateTime={date}>
+          {formatRelative(date)}
+        </time>
         {!isDraft && (
           <AiMark status={ai.aiStatus} isRequesting={isRequesting} onRequest={request} />
         )}

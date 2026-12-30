@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -28,6 +29,9 @@ import ContentTabs from './ContentTabs';
 import Neighbors from './Neighbors';
 import Toc from './Toc';
 
+// 관리자가 열 때만 필요하므로 방문자가 받는 파일에서 뺀다.
+const CompareDialog = dynamic(() => import('./CompareDialog'), { ssr: false });
+
 interface Props {
   post: T.Post;
   neighbors?: T.PostNeighbors;
@@ -56,6 +60,7 @@ const Article = ({ post, neighbors }: Props) => {
   const { ai, request, isRequesting, remove, isRemoving } = usePostAi(post);
   const [isAiChosen, setIsAiChosen] = useState<boolean>();
   const [isPolishOpen, setIsPolishOpen] = useState(false);
+  const [isCompareOpen, setIsCompareOpen] = useState(false);
 
   // 읽는 도중에 다듬은 글이 도착해도 본문을 저절로 바꾸지 않는다. 직접 고르거나 다시 들어오면 보인다.
   const isAiFirst = post.aiStatus === T.AI_STATUS.DONE;
@@ -150,16 +155,21 @@ const Article = ({ post, neighbors }: Props) => {
           <Title>{title}</Title>
           <DetailWrapper>
             <Details>
-              <time dateTime={publishedAt}>{formatRelative(publishedAt)}</time>
+              {/* 서버와 브라우저가 그리는 사이에 시간이 넘어가면 글자가 달라질 수 있다. */}
+              <time suppressHydrationWarning dateTime={publishedAt}>
+                {formatRelative(publishedAt)}
+              </time>
               <span>읽는 시간 {getReadingMinutes(content)}분</span>
               <span>조회 {viewCount.toLocaleString('ko-KR')}</span>
             </Details>
             {isAdmin && (
               <AdminMenu
                 canPolish={!ai.aiStatus && !isRequesting}
+                canCompare={hasAi && Boolean(ai.aiContent)}
                 canRemoveAi={hasAi && !isRemoving}
                 onEdit={onEdit}
                 onPolish={() => setIsPolishOpen(true)}
+                onCompare={() => setIsCompareOpen(true)}
                 onRemoveAi={onRemoveAi}
                 onDelete={onDelete}
               />
@@ -179,6 +189,13 @@ const Article = ({ post, neighbors }: Props) => {
       </Container>
       {isPolishOpen && (
         <PolishModal onSubmit={onRequestAi} onClose={() => setIsPolishOpen(false)} />
+      )}
+      {isCompareOpen && ai.aiContent && (
+        <CompareDialog
+          original={post.content}
+          polished={ai.aiContent}
+          onClose={() => setIsCompareOpen(false)}
+        />
       )}
       {neighbors && <Neighbors {...neighbors} />}
       <TocWrapper>
