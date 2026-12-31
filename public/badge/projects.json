@@ -1,7 +1,7 @@
 {
   "year": 2027,
   "links": [
-    { "name": "블로그", "url": "https://shamp.kr" },
+    { "id": "blog", "name": "블로그", "url": "https://shamp.kr" },
     { "name": "GitHub", "url": "https://github.com/Shamp07" }
   ],
   "projects": [

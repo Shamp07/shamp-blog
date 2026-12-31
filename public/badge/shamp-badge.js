@@ -7,7 +7,7 @@
  * 확인한 기록은 shamp.kr 공용 쿠키에 남기므로, 같은 브라우저라면 모든 제품에서 숫자가 같다.
  *
  * 속성
- * - project: projects.json에 적은 지금 제품의 id
+ * - project: projects.json의 projects나 links에 적은 지금 제품의 id
  *
  * 모양, 크기, 글꼴은 모든 제품에서 같고 색만 제품의 주 색상을 따른다.
  * --shamp-badge-primary: 제품의 주 색상. 흰 글자가 읽히는 진한 색이어야 한다
@@ -16,7 +16,7 @@
 const DATA_URL = new URL('./projects.json', import.meta.url);
 const DEFAULT_YEAR = 2027;
 const DEFAULT_LINKS = [
-  { name: '블로그', url: 'https://shamp.kr' },
+  { id: 'blog', name: '블로그', url: 'https://shamp.kr' },
   { name: 'GitHub', url: 'https://github.com/Shamp07' },
 ];
 /** projects.json의 status */
@@ -189,8 +189,8 @@ a strong { font-weight: 700; }
 .building::before { border: 2px solid #c77700; }
 .new { border-color: transparent; background: #d02f2c; color: #fff; }
 .new::before { display: none; }
-a small { font-size: 13px; opacity: .75; word-break: keep-all; }
-.go { display: block; margin-top: 4px; color: var(--_primary); font-size: 13px; font-weight: 700; }
+a small { display: block; margin-top: 6px; font-size: 13px; opacity: .75; word-break: keep-all; }
+.go { display: block; margin-top: 6px; color: var(--_primary); font-size: 13px; font-weight: 700; }
 li.fresh a { background: color-mix(in srgb, var(--_primary) 7%, transparent); }
 li.fresh a:hover { background: color-mix(in srgb, var(--_primary) 13%, transparent); }
 .links { display: flex; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--_line); }
@@ -456,7 +456,9 @@ class ShampBadge extends HTMLElement {
     }
     const links = document.createElement('div');
     links.className = 'links';
-    for (const { name, url } of data.links ?? DEFAULT_LINKS) {
+    for (const { id, name, url } of data.links ?? DEFAULT_LINKS) {
+      // 지금 있는 곳으로 가는 링크는 뺀다.
+      if (id === current) continue;
       const link = document.createElement('a');
       link.href = url;
       link.textContent = name;
