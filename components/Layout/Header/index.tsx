@@ -6,11 +6,15 @@ import dsPalette from '@constants/ds-palette';
 import { MediaQuery } from '@constants/styles';
 import Logo from './Logo';
 import Menu from './Menu';
+import ProjectBadge from './ProjectBadge';
 
 const Header = () => (
   <Root>
     <Container>
-      <Logo />
+      <Brand>
+        <Logo />
+        <ProjectBadge />
+      </Brand>
       <Menu />
     </Container>
   </Root>
@@ -40,6 +44,16 @@ const Container = styled.div({
 
   [MediaQuery[T.Device.TABLET]]: {
     width: 'calc(100% - 2rem)',
+  },
+});
+
+const Brand = styled.div({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1rem',
+
+  [MediaQuery[T.Device.MOBILE]]: {
+    gap: '.5rem',
   },
 });
 

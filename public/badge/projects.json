@@ -1,0 +1,19 @@
+{
+  "year": 2027,
+  "links": [
+    { "name": "블로그", "url": "https://shamp.kr" },
+    { "name": "GitHub", "url": "https://github.com/Shamp07" }
+  ],
+  "projects": [
+    {
+      "id": "notebook-stocks",
+      "name": "공책 주식",
+      "description": "진짜 그래프를 보고 가상으로 사고파는 매매 공책",
+      "url": "https://stocks.shamp.kr",
+      "status": "live",
+      "icon": "https://stocks.shamp.kr/favicon.svg",
+      "launchedAt": "2026-12-30",
+      "launchMessage": "공책 주식이 최근에 출시됐어요"
+    }
+  ]
+}

@@ -40,6 +40,7 @@ const Document = () => {
         {NAVER_SITE_VERIFICATION && (
           <meta name="naver-site-verification" content={NAVER_SITE_VERIFICATION} />
         )}
+        <script type="module" async src="/badge/shamp-badge.js" />
         {gaScripts}
       </Head>
       <body>

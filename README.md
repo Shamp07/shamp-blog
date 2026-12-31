@@ -85,6 +85,7 @@ Vercel에서는 액세스 키 없이 OIDC로 IAM Role을 받아 AWS에 접근합
 ├── utilities/      공용 함수
 ├── constants/      색상, 스타일, 테이블 이름
 ├── types/          공용 타입
+├── public/badge/   Shamp Project 공용 뱃지
 └── server.js       로컬 HTTPS 개발 서버
 ```
 
@@ -144,6 +145,33 @@ npm run dev
 | `npm run cert` | 로컬 인증서 발급 |
 
 </details>
+
+## Shamp Project 뱃지
+
+Shamp Project 제품들이 함께 쓰는 뱃지입니다. 누르면 그해의 프로젝트 목록과 블로그, GitHub 링크가 열립니다. 프레임워크와 상관없이 두 줄이면 붙습니다.
+
+```html
+<script type="module" src="https://shamp.kr/badge/shamp-badge.js"></script>
+<shamp-badge project="프로젝트-id"></shamp-badge>
+```
+
+새 프로젝트는 `public/badge/projects.json`에 한 번만 추가하면 모든 제품의 목록에 나타납니다. `status`에 `live`를 적으면 "운영 중", `building`을 적으면 "작업 중" 표시가 붙습니다.
+
+크기, 글꼴, 목록과 티켓의 모양은 모든 제품에서 같습니다. 색만 제품의 주 색상 하나를 넘기며, 마크, 연도, 목록, 티켓이 모두 이 색에서 나옵니다. 마크와 티켓 위에 흰 그림과 글자가 올라가므로 진한 색이어야 합니다.
+
+```css
+shamp-badge {
+  --shamp-badge-primary: #1976d2;
+}
+```
+
+마크는 해마다 같은 물결 12개 틀(열두 달, 십이지) 안에 그해의 띠 동물을 넣은 것입니다. 새해에는 `shamp-badge.js`의 `ANIMALS`에 그해 동물을 더합니다. 2027년(양) 원본은 `public/badge/2027.svg`입니다.
+
+### 출시 알림
+
+`launchedAt`에 출시한 날(`2026-12-30`)을 적으면 30일 동안 모든 제품의 뱃지에 빨간 숫자와 티켓이 뜹니다. 티켓에는 `icon`과 `launchMessage`가 들어갑니다. 목록을 열거나 그 프로젝트에 들어가면 확인한 것으로 보고, 티켓만 닫으면 숫자는 남습니다.
+
+확인한 기록은 `.shamp.kr` 공용 쿠키(`shamp_badge_seen`, `shamp_badge_closed`)에 프로젝트 id로만 남깁니다. 그래서 `*.shamp.kr`에 있는 제품끼리는 같은 브라우저에서 숫자가 같고, 다른 도메인이나 다른 기기와는 이어지지 않습니다.
 
 ## 로드맵
 
