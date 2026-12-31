@@ -53,7 +53,7 @@ const Brand = styled.div({
   gap: '1rem',
 
   [MediaQuery[T.Device.MOBILE]]: {
-    gap: '.5rem',
+    gap: '.75rem',
   },
 });
 

@@ -30,10 +30,10 @@ const Wrapper = styled(Link)({
   textDecorationLine: 'none',
 
   '& > svg:last-of-type': {
-    marginLeft: '1rem',
+    marginLeft: '.5rem',
 
     [MediaQuery[T.Device.MOBILE]]: {
-      marginLeft: '.5rem',
+      marginLeft: '.375rem',
     },
 
     // 가장 좁은 휴대폰에서는 뱃지와 로그인 버튼이 들어갈 자리를 남긴다.
